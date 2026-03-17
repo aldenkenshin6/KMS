@@ -1,0 +1,671 @@
+@model IEnumerable<KMS_Project.Models.Best_Practice>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-dashboard.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="bi bi-star-fill" style="color: #ff9a00;"></i> Best Practices</h1>
+                <p class="header-subtitle">Share proven methods and techniques that work</p>
+            </div>
+            <div class="header-right">
+                @{
+                    var hasBookmarks = ViewBag.Bookmarks != null && ((IEnumerable<dynamic>)ViewBag.Bookmarks).Any();
+                    var buttonStyle = hasBookmarks 
+                        ? "background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(255, 154, 0, 0.3);"
+                        : "background: #ccc; color: #666; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: not-allowed; display: flex; align-items: center; gap: 8px;";
+                }
+                <button class="btn-primary" onclick="checkBookmarksAndOpenModal()" style="@buttonStyle" @(!hasBookmarks ? "disabled" : "")>
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Add New Practice</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" style="margin-bottom: 20px; padding: 15px 20px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 10px; color: #155724; display: flex; align-items: center; gap: 10px;">
+                <i class="bi bi-check-circle-fill" style="font-size: 20px;"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" style="margin-bottom: 20px; padding: 15px 20px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 10px; color: #721c24; display: flex; align-items: center; gap: 10px;">
+                <i class="bi bi-exclamation-circle-fill" style="font-size: 20px;"></i>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+        <!-- No Bookmarks Warning -->
+        @if (ViewBag.Bookmarks == null || !((IEnumerable<dynamic>)ViewBag.Bookmarks).Any())
+        {
+            <div class="alert alert-info" style="margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 2px solid #42a5f5; border-radius: 12px; color: #0d47a1; display: flex; align-items: start; gap: 15px;">
+                <i class="bi bi-info-circle-fill" style="font-size: 28px; margin-top: 2px;"></i>
+                <div>
+                    <h4 style="margin: 0 0 8px 0; font-weight: 700; font-size: 18px;">Bookmark Knowledge Resources First</h4>
+                    <p style="margin: 0; font-size: 15px; line-height: 1.6;">
+                        To create a best practice, you need to reference a knowledge base from your bookmarks. 
+                        Please <a href="@Url.Action("Browse_Knowledge", "Student")" style="color: #0d47a1; font-weight: 700; text-decoration: underline;">browse knowledge items</a> and bookmark resources that support your best practices.
+                    </p>
+                </div>
+            </div>
+        }
+        <!-- Filter Section -->
+        <section class="filters-section" style="background: white; padding: 20px 30px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); margin-bottom: 30px;">
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <div style="position: relative;">
+                        <i class="bi bi-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #999; font-size: 18px;"></i>
+                        <input type="text" id="searchInput" placeholder="Search best practices by title or description..." style="width: 100%; padding: 12px 15px 12px 45px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: all 0.3s;">
+                    </div>
+                </div>
+                <div>
+                    <select id="filterLevel" style="padding: 12px 20px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; background: white;">
+                        <option value="all">All Levels</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="filterStatus" style="padding: 12px 20px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; background: white;">
+                        <option value="all">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="sortBy" style="padding: 12px 20px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; background: white;">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practices Grid -->
+        <section class="practices-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px;">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var practice in Model)
+                {
+                    var levelColor = practice.applicability_level switch
+                    {
+                        "Beginner" => "#28a745",
+                        "Intermediate" => "#17a2b8",
+                        "Advanced" => "#ffc107",
+                        "Expert" => "#dc3545",
+                        _ => "#6c757d"
+                    };
+
+                    var statusColor = practice.status == "Active" ? "#28a745" : "#6c757d";
+
+                    <div class="practice-card" 
+                         data-level="@practice.applicability_level" 
+                         data-status="@practice.status"
+                         style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); transition: all 0.3s; border-left: 4px solid @levelColor; cursor: pointer; position: relative;">
+                        <!-- Card Header -->
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                    <i class="bi bi-star-fill" style="font-size: 24px; color: #ff9a00;"></i>
+                                    <h3 style="font-size: 20px; color: #333; margin: 0; font-weight: 600;">@practice.title</h3>
+                                </div>
+                            </div>
+                            <div class="dropdown" style="position: relative;">
+                                <button onclick="toggleDropdown(@practice.practice_id)" style="background: none; border: none; cursor: pointer; padding: 5px; color: #666; font-size: 20px;">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <div id="dropdown-@practice.practice_id" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 30px; background: white; border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-width: 150px; z-index: 100;">
+                                    <a href="#" onclick="viewPractice(@practice.practice_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #333; text-decoration: none; border-bottom: 1px solid #f0f0f0;">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    <a href="#" onclick="editPractice(@practice.practice_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #333; text-decoration: none; border-bottom: 1px solid #f0f0f0;">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <a href="#" onclick="deletePractice(@practice.practice_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #dc3545; text-decoration: none;">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <p style="color: #666; font-size: 15px; line-height: 1.6; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                            @practice.description
+                        </p>
+
+                        <!-- Tags -->
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                            @if (!string.IsNullOrEmpty(practice.applicability_level))
+                            {
+                                <span style="background: @levelColor; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="bi bi-award"></i>
+                                    @practice.applicability_level
+                                </span>
+                            }
+                            @if (!string.IsNullOrEmpty(practice.status))
+                            {
+                                <span style="background: @statusColor; color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="bi bi-@(practice.status == "Active" ? "check-circle" : "x-circle")"></i>
+                                    @practice.status
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 8px; color: #999; font-size: 14px;">
+                                <i class="bi bi-person"></i>
+                                <span>@(practice.CreatedBy?.full_name ?? "Unknown")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: white; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+                    <i class="bi bi-star" style="font-size: 80px; color: #e0e0e0; display: block; margin-bottom: 20px;"></i>
+                    <h3 style="color: #666; font-size: 24px; margin-bottom: 10px;">No Best Practices Yet</h3>
+                    <p style="color: #999; font-size: 16px; margin-bottom: 25px;">Start documenting proven methods and techniques</p>
+                    @if (ViewBag.Bookmarks != null && ((IEnumerable<dynamic>)ViewBag.Bookmarks).Any())
+                    {
+                        <button onclick="openPracticeModal()" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 14px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                            <i class="bi bi-plus-circle"></i> Add Your First Practice
+                        </button>
+                    }
+                    else
+                    {
+                        <p style="color: #999; font-size: 14px; margin-bottom: 15px;">
+                            <i class="bi bi-bookmark"></i> You need to bookmark knowledge resources first
+                        </p>
+                        <a href="@Url.Action("Browse_Knowledge", "Student")" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; text-decoration: none; padding: 14px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; display: inline-block;">
+                            <i class="bi bi-search"></i> Browse Knowledge Base
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </main>
+</div>
+
+<!-- Add/Edit Practice Modal -->
+<div id="practiceModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 20px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative;">
+        <!-- Modal Header -->
+        <div style="padding: 30px 30px 20px; border-bottom: 2px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 id="modalTitle" style="font-size: 28px; color: #333; margin: 0; font-weight: 700;">
+                    <i class="bi bi-star-fill" style="color: #ff9a00;"></i> Add New Practice
+                </h2>
+                <p style="color: #999; font-size: 14px; margin: 5px 0 0 0;">Share what works best in your field</p>
+            </div>
+            <button onclick="closePracticeModal()" style="background: none; border: none; font-size: 28px; color: #999; cursor: pointer; padding: 0; line-height: 1;">
+                &times;
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="practiceForm" method="post" asp-action="SavePractice" asp-controller="Student">
+            <div style="padding: 30px;">
+                <input type="hidden" id="practiceId" name="practice_id" value="0" />
+
+                <!-- Title -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-card-heading"></i> Practice Title *
+                    </label>
+                    <input type="text" id="practiceTitle" name="title" required maxlength="200" placeholder="e.g., Use Version Control for All Projects" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border 0.3s;" />
+                    <small style="color: #999; font-size: 13px;">Maximum 200 characters</small>
+                </div>
+
+                <!-- Description -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-text-paragraph"></i> Description *
+                    </label>
+                    <textarea id="practiceDescription" name="description" required maxlength="500" rows="5" placeholder="Describe the best practice, why it works, and how to implement it..." style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; resize: vertical; font-family: inherit; transition: border 0.3s;"></textarea>
+                    <small style="color: #999; font-size: 13px;">Maximum 500 characters</small>
+                </div>
+
+                <!-- Related Bookmark -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-bookmark-star"></i> Knowledge Base from Bookmark *
+                    </label>
+                    <select id="practiceBookmarkId" name="bookmark_id" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; transition: border 0.3s;">
+                        <option value="">-- Select a Bookmarked Knowledge --</option>
+                        @if (ViewBag.Bookmarks != null)
+                        {
+                            foreach (var item in ViewBag.Bookmarks)
+                            {
+                                <option value="@item.bookmark_id">@item.Knowledge_Item.title</option>
+                            }
+                        }
+                    </select>
+                    <small style="color: #999; font-size: 13px;">Reference a knowledge base from your bookmarks to support this practice</small>
+                </div>
+
+                <!-- Applicability Level -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-award"></i> Applicability Level *
+                    </label>
+                    <select id="practiceLevel" name="applicability_level" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; transition: border 0.3s;">
+                        <option value="">-- Select Level --</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                    <small style="color: #999; font-size: 13px;">Who should apply this practice?</small>
+                </div>
+
+                <!-- Status -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-toggle-on"></i> Status *
+                    </label>
+                    <select id="practiceStatus" name="status" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; transition: border 0.3s;">
+                        <option value="">-- Select Status --</option>
+                        <option value="Active" selected>Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" onclick="closePracticeModal()" style="background: #f0f0f0; color: #666; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="submit" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 154, 0, 0.3);">
+                        <i class="bi bi-save"></i> Save Practice
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Practice Modal -->
+<div id="viewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 20px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; position: relative;">
+        <!-- Modal Header -->
+        <div style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); padding: 30px; border-radius: 20px 20px 0 0; color: white;">
+            <button onclick="closeViewModal()" style="background: rgba(255,255,255,0.2); border: none; font-size: 24px; color: white; cursor: pointer; padding: 5px 12px; border-radius: 50%; float: right;">
+                &times;
+            </button>
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                <i class="bi bi-star-fill" style="font-size: 48px;"></i>
+                <div>
+                    <h2 id="viewTitle" style="font-size: 28px; margin: 0; font-weight: 700;">Practice Title</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 30px;">
+            <!-- Tags -->
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px;">
+                <div id="viewLevelBadge" style="background: #28a745; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="bi bi-award"></i>
+                    <span id="viewLevel">Level</span>
+                </div>
+                <div id="viewStatusBadge" style="background: #28a745; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="bi bi-check-circle"></i>
+                    <span id="viewStatus">Status</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #333; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                    <i class="bi bi-text-paragraph"></i> Description
+                </h4>
+                <p id="viewDescription" style="color: #666; font-size: 16px; line-height: 1.8; white-space: pre-wrap;">
+                    Description text here
+                </p>
+            </div>
+
+            <!-- Related Bookmark -->
+            <div id="viewBookmarkContainer" style="margin-bottom: 25px;">
+                <h4 style="color: #333; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                    <i class="bi bi-bookmark-star"></i> Knowledge Base Reference
+                </h4>
+                <div style="background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%); padding: 15px; border-radius: 12px; border-left: 4px solid #ff9a00;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-link-45deg" style="font-size: 24px; color: #ff6b00;"></i>
+                        <span id="viewBookmarkTitle" style="font-weight: 600; color: #333; font-size: 16px;">Bookmark Title</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Created By -->
+            <div style="border-top: 2px solid #f0f0f0; padding-top: 20px;">
+                <div style="display: flex; align-items: center; gap: 10px; color: #999; font-size: 14px;">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Created by: <strong id="viewAuthor" style="color: #666;">Author Name</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Check if user has bookmarks before opening modal
+    function checkBookmarksAndOpenModal() {
+        var hasBookmarks = @(ViewBag.Bookmarks != null && ((IEnumerable<dynamic>)ViewBag.Bookmarks).Any() ? "true" : "false");
+        
+        if (!hasBookmarks) {
+            alert('Please bookmark at least one knowledge resource before creating a best practice.\n\nYou can browse and bookmark knowledge items from the Knowledge Base page.');
+            return;
+        }
+        
+        openPracticeModal();
+    }
+
+    // Open Add/Edit Modal
+    function openPracticeModal(practiceId = null) {
+        const modal = document.getElementById('practiceModal');
+        const form = document.getElementById('practiceForm');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (practiceId) {
+            // Edit mode - Load practice data via AJAX
+            modalTitle.innerHTML = '<i class="bi bi-pencil-fill" style="color: #ff9a00;"></i> Edit Practice';
+            
+            fetch('@Url.Action("GetPractice", "Student")?id=' + practiceId)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        document.getElementById('practiceId').value = result.data.practice_id;
+                        document.getElementById('practiceTitle').value = result.data.title || '';
+                        document.getElementById('practiceDescription').value = result.data.description || '';
+                        document.getElementById('practiceBookmarkId').value = result.data.bookmark_id || '';
+                        document.getElementById('practiceLevel').value = result.data.applicability_level || '';
+                        document.getElementById('practiceStatus').value = result.data.status || '';
+                    } else {
+                        alert('Error loading practice: ' + result.message);
+                        closePracticeModal();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to load practice data');
+                    closePracticeModal();
+                });
+        } else {
+            // Add mode
+            modalTitle.innerHTML = '<i class="bi bi-star-fill" style="color: #ff9a00;"></i> Add New Practice';
+            form.reset();
+            document.getElementById('practiceId').value = 0;
+            document.getElementById('practiceStatus').value = 'Active';
+        }
+        
+        modal.style.display = 'flex';
+    }
+
+    function closePracticeModal() {
+        document.getElementById('practiceModal').style.display = 'none';
+    }
+
+    // View Practice
+    function viewPractice(practiceId) {
+        const modal = document.getElementById('viewModal');
+        
+        // Close dropdown
+        closeAllDropdowns();
+        
+        // Fetch practice data via AJAX
+        fetch('@Url.Action("GetPractice", "Student")?id=' + practiceId)
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    document.getElementById('viewTitle').textContent = result.data.title || 'Untitled';
+                    document.getElementById('viewDescription').textContent = result.data.description || 'No description';
+                    document.getElementById('viewLevel').textContent = result.data.applicability_level || 'N/A';
+                    document.getElementById('viewStatus').textContent = result.data.status || 'N/A';
+                    document.getElementById('viewAuthor').textContent = result.data.created_by;
+                    
+                    // Show related bookmark (now required)
+                    document.getElementById('viewBookmarkTitle').textContent = result.data.bookmark_title || 'No bookmark specified';
+                    
+                    // Update badge colors
+                    const levelColors = {
+                        'Beginner': '#28a745',
+                        'Intermediate': '#17a2b8',
+                        'Advanced': '#ffc107',
+                        'Expert': '#dc3545'
+                    };
+                    document.getElementById('viewLevelBadge').style.background = levelColors[result.data.applicability_level] || '#6c757d';
+                    document.getElementById('viewStatusBadge').style.background = result.data.status === 'Active' ? '#28a745' : '#6c757d';
+                    
+                    modal.style.display = 'flex';
+                } else {
+                    alert('Error loading practice: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to load practice data');
+            });
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewModal').style.display = 'none';
+    }
+
+    // Edit Practice
+    function editPractice(practiceId) {
+        closeAllDropdowns();
+        openPracticeModal(practiceId);
+    }
+
+    // Delete Practice
+    function deletePractice(practiceId) {
+        if (confirm('Are you sure you want to delete this best practice? This action cannot be undone.')) {
+            window.location.href = '@Url.Action("DeletePractice", "Student")' + '?id=' + practiceId;
+        }
+        closeAllDropdowns();
+    }
+
+    // Dropdown Toggle
+    function toggleDropdown(practiceId) {
+        closeAllDropdowns();
+        const dropdown = document.getElementById('dropdown-' + practiceId);
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // Close modals when clicking outside
+    document.getElementById('practiceModal').addEventListener('click', function(e) {
+        if (e.target === this) closePracticeModal();
+    });
+
+    document.getElementById('viewModal').addEventListener('click', function(e) {
+        if (e.target === this) closeViewModal();
+    });
+
+    // Search Functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        filterPractices();
+    });
+
+    // Filter by Level
+    document.getElementById('filterLevel').addEventListener('change', function(e) {
+        filterPractices();
+    });
+
+    // Filter by Status
+    document.getElementById('filterStatus').addEventListener('change', function(e) {
+        filterPractices();
+    });
+
+    function filterPractices() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const levelFilter = document.getElementById('filterLevel').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const cards = document.querySelectorAll('.practice-card');
+        
+        cards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            const level = card.getAttribute('data-level');
+            const status = card.getAttribute('data-status');
+            
+            const matchesSearch = text.includes(searchTerm);
+            const matchesLevel = levelFilter === 'all' || level === levelFilter;
+            const matchesStatus = statusFilter === 'all' || status === statusFilter;
+            
+            card.style.display = (matchesSearch && matchesLevel && matchesStatus) ? 'block' : 'none';
+        });
+    }
+
+    // Sort Functionality
+    document.getElementById('sortBy').addEventListener('change', function(e) {
+        const sortValue = e.target.value;
+        const grid = document.querySelector('.practices-grid');
+        const cards = Array.from(document.querySelectorAll('.practice-card'));
+        
+        cards.sort((a, b) => {
+            if (sortValue === 'title') {
+                return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent);
+            }
+            return 0;
+        });
+        
+        cards.forEach(card => grid.appendChild(card));
+    });
+
+    // Input Focus Effects
+    document.querySelectorAll('input, textarea, select').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.style.borderColor = '#ff9a00';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.style.borderColor = '#e0e0e0';
+        });
+    });
+
+    // Hover effects for cards
+    document.querySelectorAll('.practice-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 8px 25px rgba(255, 154, 0, 0.15)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
+        });
+    });
+</script>
+
+<style>
+    /* Additional Responsive Styles */
+    @@media (max-width: 768px) {
+        .practices-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .dashboard-header {
+            flex-direction: column;
+            gap: 20px;
+            align-items: flex-start !important;
+        }
+        
+        .filters-section > div {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .filters-section input,
+        .filters-section select {
+            width: 100%;
+        }
+    }
+
+    /* Dropdown hover effects */
+    .dropdown-menu a:hover {
+        background: #f8f9fa;
+    }
+</style>

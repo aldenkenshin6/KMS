@@ -1,0 +1,703 @@
+@model KMS_Project.Models.Knowledge_Item
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6f9;
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        width: 260px;
+        background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        overflow-y: auto;
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-header h2 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .content-manager-label {
+        font-size: 12px;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 15px 0;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-left-color: white;
+    }
+
+    .nav-item.active {
+        background: rgba(255, 255, 255, 0.2);
+        border-left-color: white;
+    }
+
+    .nav-icon {
+        width: 24px;
+        margin-right: 15px;
+        font-size: 18px;
+    }
+
+    .sidebar-footer {
+        padding: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        margin-left: 260px;
+        padding: 30px;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+        padding: 30px 35px;
+        border-radius: 12px;
+        color: white;
+        box-shadow: 0 5px 20px rgba(255, 154, 0, 0.3);
+        margin-bottom: 30px;
+    }
+
+    .header-left {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .back-link {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 10px;
+        display: inline-flex;
+        align-items: center;
+        opacity: 0.9;
+        transition: opacity 0.3s ease;
+    }
+
+    .back-link:hover {
+        opacity: 1;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+    }
+
+    .header-subtitle {
+        font-size: 14px;
+        opacity: 0.95;
+    }
+
+    /* Form Section */
+    .form-section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .form-container {
+        max-width: 900px;
+    }
+
+    .resource-form {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .form-label.required::after {
+        content: "*";
+        color: #dc3545;
+        font-size: 16px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: border-color 0.3s ease;
+        background: white;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #ff9a00;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-hint {
+        font-size: 12px;
+        color: #777;
+        margin-top: 5px;
+    }
+
+    /* File Upload */
+    .file-upload-area {
+        border: 2px dashed #e0e0e0;
+        border-radius: 8px;
+        padding: 25px;
+        text-align: center;
+        background: #fafafa;
+        transition: all 0.3s ease;
+    }
+
+    .file-upload-area:hover {
+        border-color: #ff9a00;
+        background: #fff5e6;
+    }
+
+    .file-upload-icon {
+        font-size: 40px;
+        color: #ff9a00;
+        margin-bottom: 10px;
+    }
+
+    .file-upload-text {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .file-upload-input {
+        display: none;
+    }
+
+    .file-upload-button {
+        display: inline-block;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        font-weight: 500;
+    }
+
+    .file-upload-button:hover {
+        transform: translateY(-2px);
+    }
+
+    .file-name-display {
+        margin-top: 15px;
+        padding: 10px 15px;
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #333;
+        display: none;
+    }
+
+    .file-name-display.active {
+        display: block;
+    }
+
+    /* Current File Display */
+    .current-file-info {
+        background: #e6f7ff;
+        border: 1px solid #91d5ff;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .current-file-info p {
+        margin: 0;
+        font-size: 14px;
+        color: #0050b3;
+    }
+
+    .current-file-info p strong {
+        color: #002766;
+    }
+
+    .current-file-preview {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .current-file-preview img {
+        max-width: 200px;
+        max-height: 150px;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Action Buttons */
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 2px solid #f0f0f0;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 154, 0, 0.3);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+
+    .btn-outline {
+        background: white;
+        color: #666;
+        border: 2px solid #e0e0e0;
+    }
+
+    .btn-outline:hover {
+        border-color: #ff9a00;
+        color: #ff9a00;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    @@media (max-width: 992px) {
+        .sidebar {
+            width: 70px;
+        }
+
+        .main-content {
+            margin-left: 70px;
+        }
+
+        .nav-text,
+        .sidebar-header h2,
+        .content-manager-label {
+            display: none;
+        }
+
+        .sidebar-header {
+            padding: 15px 10px;
+        }
+
+        .nav-item {
+            justify-content: center;
+            padding: 12px 10px;
+        }
+
+        .nav-icon {
+            margin-right: 0;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .main-content {
+            margin-left: 0;
+            padding: 15px;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        .page-header {
+            padding: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="manager-label">Content Manager</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "ContentManager")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ReviewQueue", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-clipboard-check-fill"></i></span>
+                <span class="nav-text">Review Queue</span>
+            </a>
+            <a href="@Url.Action("Course", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-collection-fill"></i></span>
+                <span class="nav-text">All Content</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Archived_Content", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Content</span>
+            </a>
+            <a href="@Url.Action("Archived_BestPractices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Best Practices</span>
+            </a>
+            <a href="@Url.Action("Archived_LessonsLearned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Analytics", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <a href="@Url.Action("Course", "ContentManager")" class="back-link">
+                    <span>← Back to Knowledge Items</span>
+                </a>
+                <h1>Edit Knowledge Item</h1>
+                <p class="header-subtitle">Update resource details and content</p>
+            </div>
+        </header>
+
+        <!-- Alert Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error">
+                <i class="bi bi-exclamation-circle"></i> @TempData["Error"]
+            </div>
+        }
+
+        <!-- Form Section -->
+        <section class="form-section">
+            <div class="form-container">
+                <form method="post" asp-action="Edit" asp-controller="ContentManager" enctype="multipart/form-data" class="resource-form">
+                    
+                    <input type="hidden" name="knowledge_id" value="@Model.knowledge_id">
+
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="title" class="form-label required">Title</label>
+                            <input type="text" id="title" name="title" class="form-input" value="@Model.title" placeholder="Enter knowledge item title" maxlength="200" required>
+                            <span class="form-hint">Maximum 200 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" name="description" class="form-textarea" rows="4" maxlength="500" placeholder="Describe this knowledge item...">@Model.description</textarea>
+                            <span class="form-hint">Maximum 500 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category_id" class="form-label required">Category</label>
+                            <select id="category_id" name="category_id" class="form-select" required>
+                                <option value="">Select a category</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var category in ViewBag.Categories)
+                                    {
+                                        <option value="@category.category_id" selected="@(category.category_id == Model.category_id ? "selected" : null)">@category.category_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="content_type" class="form-label required">Content Type</label>
+                            <select id="content_type" name="content_type" class="form-select" required>
+                                <option value="">Select content type</option>
+                                <option value="Document" selected="@(Model.content_type == "Document" ? "selected" : null)">Document</option>
+                                <option value="PDF" selected="@(Model.content_type == "PDF" ? "selected" : null)">PDF</option>
+                                <option value="Video" selected="@(Model.content_type == "Video" ? "selected" : null)">Video</option>
+                                <option value="Image" selected="@(Model.content_type == "Image" ? "selected" : null)">Image</option>
+                                <option value="Presentation" selected="@(Model.content_type == "Presentation" ? "selected" : null)">Presentation</option>
+                                <option value="Article" selected="@(Model.content_type == "Article" ? "selected" : null)">Article</option>
+                                <option value="Other" selected="@(Model.content_type == "Other" ? "selected" : null)">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Current File Display -->
+                    @if (!string.IsNullOrEmpty(Model.file_path))
+                    {
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label class="form-label">Current File</label>
+                                <div class="current-file-info">
+                                    <p><strong>File Path:</strong> @Model.file_path</p>
+                                    @{
+                                        var extension = System.IO.Path.GetExtension(Model.file_path).ToLower();
+                                        var isImageFile = extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".gif" || extension == ".bmp" || extension == ".webp";
+                                    }
+                                    @if (isImageFile)
+                                    {
+                                        <div class="current-file-preview">
+                                            <img src="@Model.file_path" alt="Current file preview" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <!-- File Upload -->
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="file" class="form-label">Upload New File</label>
+                            <div class="file-upload-area">
+                                <div class="file-upload-icon">
+                                    <i class="bi bi-cloud-upload"></i>
+                                </div>
+                                <p class="file-upload-text">
+                                    @if (!string.IsNullOrEmpty(Model.file_path))
+                                    {
+                                        <span>Upload a new file to replace the current one</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Click to browse or drag and drop your file here</span>
+                                    }
+                                </p>
+                                <label for="file" class="file-upload-button">
+                                    <i class="bi bi-folder2-open"></i> Choose File
+                                </label>
+                                <input type="file" id="file" name="file" class="file-upload-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.mp4,.webm,.ogg">
+                                <div class="file-name-display" id="fileNameDisplay"></div>
+                            </div>
+                            <span class="form-hint">Supported formats: PDF, Word, PowerPoint, Images (JPG, PNG, GIF), Videos (MP4, WebM, OGG)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="@Url.Action("Course", "ContentManager")" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="reset" class="btn btn-outline">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset Changes
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Update Knowledge Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // File upload display
+    const fileInput = document.getElementById('file');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+
+    fileInput.addEventListener('change', function(e) {
+        if (this.files && this.files.length > 0) {
+            const fileName = this.files[0].name;
+            const fileSize = (this.files[0].size / 1024 / 1024).toFixed(2); // Convert to MB
+            fileNameDisplay.innerHTML = `<i class="bi bi-file-earmark-check"></i> ${fileName} (${fileSize} MB)`;
+            fileNameDisplay.classList.add('active');
+        } else {
+            fileNameDisplay.classList.remove('active');
+        }
+    });
+
+    // Form validation
+    document.querySelector('.resource-form').addEventListener('submit', function(e) {
+        const title = document.getElementById('title').value;
+        const categoryId = document.getElementById('category_id').value;
+        const contentType = document.getElementById('content_type').value;
+        const status = document.getElementById('status').value;
+
+        if (!title || !categoryId || !contentType || !status) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            return false;
+        }
+
+        if (title.length > 200) {
+            e.preventDefault();
+            alert('Title must be 200 characters or less.');
+            return false;
+        }
+
+        return true;
+    });
+
+    // Reset form handler
+    document.querySelector('button[type="reset"]').addEventListener('click', function() {
+        fileNameDisplay.classList.remove('active');
+    });
+</script>

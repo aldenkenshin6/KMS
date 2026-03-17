@@ -1,0 +1,261 @@
+﻿@section Style {
+    <link rel="stylesheet" href="~/css/login.css" />
+}
+
+@model KMS_Project.Models.Data_Binding.LoginViewModel;
+
+<!-- Main -->
+<main>
+    <div class="container-friends">
+        <div class="friends-content">
+            <div class="container-text">
+                <h2>Welcome Back!</h2>
+                <p>Login to access your learning resources</p>
+            </div>
+            <img src="~/assets/images/login-image.png" alt="Login Illustration" class="friends-illustration"
+                data-aos="fade-right" data-aos-duration="2500">
+        </div>
+    </div> 
+    <!-- Hero Section -->
+    <div class="container-form">
+        <div>
+            <div class="divider-vertical"></div>
+        </div>
+            <section class="hero-section" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 20px;"
+                data-aos="fade-up" data-aos-duration="1500">
+                <div class="hero-content" style="max-width: 500px; width: 2000px;">
+                    
+                    <div class="login-form-container" style="background: white; padding: 50px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+                    @if (TempData["LoginError"] != null)
+                    {
+                        <div id="loginErrorMessage" style="
+                            background-color: #f8d7da;
+                            color: #842029;
+                            padding: 18px 20px;
+                            border-radius: 10px;
+                            margin-bottom: 20px;
+                            border: 1px solid #f5c2c7;
+                            text-align: center;
+                            font-weight: 500;">
+                            <div style="margin-bottom: 8px;">
+                                @TempData["LoginError"]
+                            </div>
+                            @if (TempData["RemainingSeconds"] != null)
+                            {
+                                <div id="countdownDisplay" style="margin-top: 10px; font-size: 24px; font-weight: 700; color: #dc3545;">
+                                    <i class="bi bi-clock"></i> <span id="countdownTimer">@TempData["RemainingSeconds"]</span>s
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Login" asp-controller="Auth" style="display: flex; flex-direction: column; gap: 25px;">
+                        @Html.AntiForgeryToken()
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="email" style="font-weight: 600; color: #333; font-size: 16px;">Email Address</label>
+                                <input type="email" asp-for="Email" id="email" placeholder="Enter your email" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                            
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="password" style="font-weight: 600; color: #333; font-size: 16px;">Password</label>
+                                <input type="password" id="password" asp-for="Password" placeholder="Enter your password" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: #666;">
+                                    <input type="checkbox" name="remember" style="cursor: pointer;">
+                                    Remember me
+                                </label>
+                                <a href="#" style="color: #ff9a00; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s;">Forgot Password?</a>
+                            </div>
+
+                        <altcha-widget id="altcha-widget"
+                                       challengeurl="/api/altcha/challenge"
+                                       name="AltchaPayLoad"
+                                       style="
+                                           --altcha-max-width: 100%;
+                                           --altcha-border-radius: 10px;
+                                           --altcha-border-width: 1px;
+                                           width: 100%;
+                                           display: block;">
+                        </altcha-widget>
+
+                        <button type="submit" id="loginBtn"
+                                style="background: linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%);
+                                        color: #666666;
+                                        padding: 18px 50px;
+                                        border: none;
+                                        border-radius: 30px;
+                                        font-size: 18px;
+                                        font-weight: 700;
+                                        cursor: not-allowed;
+                                        transition: all 0.3s;
+                                        box-shadow: none;
+                                        margin-top: 10px;
+                                        width: 100%;
+                                        opacity: 0.6;"
+                                disabled>
+                            Login
+                        </button>
+
+                            @* <!-- Divider -->
+                            <div style="display: flex; align-items: center;">
+                                <div style="flex: 1; height: 1px; background: #e0e0e0;"></div>
+                                <span style="padding: 0 15px; color: #999; font-size: 14px; font-weight: 500;">Or continue with</span>
+                                <div style="flex: 1; height: 1px; background: #e0e0e0;"></div>
+                            </div>
+
+                            <!-- Social Login Buttons -->
+                            <div class="Buttons-Actions" style="display: flex; flex-direction: row; gap: 12px;">
+                                <!-- GOOGLE -->
+                                <a asp-controller="Auth"
+                                    asp-action="ExternalLogin"
+                                    asp-route-provider="Google"
+                                    style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border: 2px solid #e0e0e0; border-radius: 10px; background: white; color: #333; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.3s; cursor: pointer;"
+                                    onmouseover="this.style.backgroundColor='#f5f5f5'; this.style.borderColor='#DB4437';"
+                                    onmouseout="this.style.backgroundColor='white'; this.style.borderColor='#e0e0e0';">
+                                    <i class="bi bi-google" style="font-size: 20px; color: #DB4437;"></i>
+                                    Sign in with Google
+                                </a>
+
+                                <!-- FACEBOOK -->
+                                <a asp-controller="Auth"
+                                    asp-action="ExternalLogin"
+                                    asp-route-provider="Facebook"
+                                    style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border: 2px solid #e0e0e0; border-radius: 10px; background: white; color: #333; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.3s; cursor: pointer;"
+                                    onmouseover="this.style.backgroundColor='#f5f5f5'; this.style.borderColor='#1877F2';"
+                                    onmouseout="this.style.backgroundColor='white'; this.style.borderColor='#e0e0e0';">
+                                    <i class="bi bi-facebook" style="font-size: 20px; color: #1877F2;"></i>
+                                    Log in with Facebook
+                                </a>
+                            </div>
+                             *@
+                            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                                <p style="color: #666; font-size: 14px;">
+                                    Don't have an account? 
+                                    <a href="@Url.Action("Register", "Auth")" style="color: #ff9a00; text-decoration: none; font-weight: 700; transition: color 0.3s;">Sign Up</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module"
+            src="https://cdn.jsdelivr.net/npm/altcha/dist/altcha.min.js"
+            async defer>
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const widget = document.getElementById('altcha-widget');
+            const loginBtn = document.getElementById('loginBtn');
+            const countdownTimer = document.getElementById('countdownTimer');
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            const loginErrorMessage = document.getElementById('loginErrorMessage');
+            
+            let isLockedOut = false;
+            let remainingSeconds = 0;
+            let countdownInterval = null;
+
+            // Check if there's a countdown to start
+            if (countdownTimer) {
+                remainingSeconds = parseInt(countdownTimer.textContent);
+                isLockedOut = true;
+                startCountdown();
+            }
+
+            function startCountdown() {
+                // Disable CAPTCHA widget
+                if (widget) {
+                    widget.style.pointerEvents = 'none';
+                    widget.style.opacity = '0.5';
+                }
+
+                // Disable login button
+                loginBtn.disabled = true;
+                loginBtn.style.background = 'linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)';
+                loginBtn.style.color = '#666666';
+                loginBtn.style.cursor = 'not-allowed';
+                loginBtn.style.boxShadow = 'none';
+                loginBtn.style.opacity = '0.6';
+
+                // Start countdown
+                countdownInterval = setInterval(function() {
+                    remainingSeconds--;
+                    
+                    if (countdownTimer) {
+                        countdownTimer.textContent = remainingSeconds;
+                    }
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(countdownInterval);
+                        unlockLogin();
+                    }
+                }, 1000);
+            }
+
+            function unlockLogin() {
+                isLockedOut = false;
+                
+                // Enable CAPTCHA widget
+                if (widget) {
+                    widget.style.pointerEvents = 'auto';
+                    widget.style.opacity = '1';
+                }
+
+                // Hide error message
+                if (loginErrorMessage) {
+                    loginErrorMessage.style.display = 'none';
+                }
+
+                // Check if CAPTCHA is verified
+                const isCaptchaVerified = widget.getAttribute('state') === 'verified';
+                if (isCaptchaVerified) {
+                    enableLoginButton();
+                } else {
+                    // Keep login button disabled until CAPTCHA is verified
+                    loginBtn.disabled = true;
+                }
+            }
+
+            function enableLoginButton() {
+                loginBtn.disabled = false;
+                loginBtn.style.background = 'linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%)';
+                loginBtn.style.color = 'white';
+                loginBtn.style.cursor = 'pointer';
+                loginBtn.style.boxShadow = '0 4px 15px rgba(255, 154, 0, 0.3)';
+                loginBtn.style.opacity = '1';
+            }
+
+            function disableLoginButton() {
+                loginBtn.disabled = true;
+                loginBtn.style.background = 'linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)';
+                loginBtn.style.color = '#666666';
+                loginBtn.style.cursor = 'not-allowed';
+                loginBtn.style.boxShadow = 'none';
+                loginBtn.style.opacity = '0.6';
+            }
+
+            // CAPTCHA state change handler
+            widget.addEventListener('statechange', function (e) {
+                if (isLockedOut) {
+                    // Don't enable login button during lockout
+                    return;
+                }
+
+                if (e.detail.state === 'verified') {
+                    enableLoginButton();
+                } else {
+                    disableLoginButton();
+                }
+            });
+        });
+    </script>
+}

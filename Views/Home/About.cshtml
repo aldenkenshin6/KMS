@@ -1,0 +1,179 @@
+@section Style {
+    <link rel="stylesheet" href="~/css/about.css" />
+}
+
+
+
+<div id="search-bar"></div>
+
+<!-- Sticky Header -->
+<div class="Container">
+    <div class="Container-sa-header-with-Logo">
+        <img src="/assets/Logo/Logo.png" class="Logo" alt="Logo-SharpenKnow">
+        <h1>SharpenKnow</h1>
+    </div>
+    <div class="nav">
+        <a href="@Url.Action("Index", "Home")">Home</a>
+        <a href="@Url.Action("Browse_Knowledge","Home")">Browse Knowledge</a>
+        <a href="@Url.Action("Contact", "Home")">Contact</a>
+        <a href="@Url.Action("About", "Home")">About us</a>
+        <a href="@Url.Action("Login", "Auth")" class="Ask-Now">Login</a>
+    </div>
+</div>
+
+
+<!-- Main -->
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2>About SharpenKnow</h2>
+            <p>Your Trusted Learning Companion for Grade 5 to Senior High School</p>
+            <p style="max-width: 800px; margin: 20px auto 0; font-size: 18px; line-height: 1.8;">
+                SharpenKnow is dedicated to helping students from Grade 5 through Senior High School excel in their studies. 
+                We provide comprehensive educational resources, interactive learning materials, and instant access to the information 
+                students need to succeed. Whether you're tackling homework, preparing for exams, or exploring new topics, 
+                SharpenKnow makes learning easier, more accessible, and more effective for every student's academic journey.
+            </p>
+        </div>
+    </section>
+
+    <!-- Mission Cards -->
+    <section class="quick-access">
+        <h2 class="section-title" data-aos="fade-up" data-aos-duration="1500">Our Mission & Values</h2>
+        <div class="cards-container">
+            <div class="card" data-aos="fade-up" data-aos-duration="1500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-bullseye"></i></div>
+                <h3>Our Mission</h3>
+                <p>To provide accessible and efficient knowledge management tools for students worldwide</p>
+                <a href="#" class="card-link">Learn More</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-lightbulb-fill"></i></div>
+                <h3>Innovation</h3>
+                <p>Continuously improving our platform with cutting-edge technology</p>
+                <a href="#" class="card-link">Our Technology</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-people-fill"></i></div>
+                <h3>Community</h3>
+                <p>Building a collaborative environment for learners to thrive</p>
+                <a href="#" class="card-link">Join Community</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="3000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-star-fill"></i></div>
+                <h3>Excellence</h3>
+                <p>Committed to delivering the highest quality educational resources</p>
+                <a href="#" class="card-link">Our Standards</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Story -->
+    <section class="recent-activity">
+        <h2 class="section-title">Our Story</h2>
+        <div class="activity-container">
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-rocket-takeoff-fill"></i></div>
+                <div class="activity-details">
+                    <h4>Founded in 2024</h4>
+                    <p>Started with a vision to revolutionize student knowledge management</p>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="activity-details">
+                    <h4>Growing Community</h4>
+                    <p>Now serving thousands of students across multiple institutions</p>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-trophy-fill"></i></div>
+                <div class="activity-details">
+                    <h4>Award Winning Platform</h4>
+                    <p>Recognized for excellence in educational technology innovation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="resources-section">
+        <h2 class="section-title">Meet Our Team</h2>
+        <div class="resources-grid">
+            <div class="resource-card">
+                <img src="/assets/images/team-placeholder.jpg" alt="Team Member" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Leadership Team</h3>
+                    <p>Experienced professionals dedicated to student success</p>
+                    <span class="resource-tag">Executive</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <img src="/assets/images/team-placeholder.jpg" alt="Team Member" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Development Team</h3>
+                    <p>Skilled engineers building innovative solutions</p>
+                    <span class="resource-tag">Technical</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <img src="/assets/images/team-placeholder.jpg" alt="Team Member" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Support Team</h3>
+                    <p>Friendly experts ready to assist you anytime</p>
+                    <span class="resource-tag">Support</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Join Our Growing Community</h2>
+            <p>Be part of a revolution in educational knowledge management</p>
+            <a href="@Url.Action("Index", "Home")" class="cta-button">Get Started</a>
+        </div>
+    </section>
+</main>
+
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>SharpenKnow</h3>
+            <p>Empowering students with accessible knowledge management</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                <li><a href="#">Resources</a></li>
+                <li><a href="#">Study Groups</a></li>
+                <li><a href="#">Help Center</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="@Url.Action("Contact", "Home")">Contact Us</a></li>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Connect</h4>
+            <div class="social-links">
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 SharpenKnow. All rights reserved.</p>
+    </div>
+</footer>

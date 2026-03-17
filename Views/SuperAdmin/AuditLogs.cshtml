@@ -1,0 +1,517 @@
+@model IEnumerable<KMS_Project.Models.Activity_Log>
+@inject KMS_Project.Services.Sessions.Session session;
+
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        .super-admin-header {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #ff9a00 0%, #ff6b00 100%);
+        }
+
+        .logs-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #ff9a00;
+            outline: none;
+        }
+
+        .btn-filter {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 42px;
+        }
+
+        .btn-apply {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-clear {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            padding: 15px;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .action-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .log-description {
+            color: #666;
+            font-size: 13px;
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .log-date {
+            color: #495057;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .log-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .stats-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-content h4 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-content p {
+            margin: 0;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .no-logs {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-logs i {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        @@media (max-width: 1200px) {
+            .filter-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+}
+
+@{
+    string GetInitials(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return "?";
+        var parts = name.Split(' ');
+        if (parts.Length >= 2)
+            return $"{parts[0][0]}{parts[1][0]}";
+        return name.Length > 1 ? $"{name[0]}{name[1]}" : name[0].ToString();
+    }
+}
+
+<!-- Super Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Super Admin</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ManageUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Manage Users</span>
+            </a>
+            <a href="@Url.Action("ManageRoles", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-shield-check"></i></span>
+                <span class="nav-text">Roles & Permissions</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("SystemSettings", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-gear-fill"></i></span>
+                <span class="nav-text">System Settings</span>
+            </a>
+            <a href="@Url.Action("AuditLogs", "SuperAdmin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Audit Logs</span>
+            </a>
+            <a href="@Url.Action("DatabaseMaintenance", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-database-fill"></i></span>
+                <span class="nav-text">Database</span>
+            </a>
+            <a href="@Url.Action("SystemAnalytics", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="@Url.Action("ArchivedUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Admins</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width: 100%;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1><i class="bi bi-file-text-fill"></i> Audit Logs</h1>
+                <p class="header-subtitle">System activity and security audit trail</p>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar-header">
+                        @GetInitials(session.FullName)
+                    </div>
+                    <div class="user-info-header">
+                        <span class="user-name">@session.FullName</span>
+                        <span class="user-role">Super Admin</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h4>@ViewBag.TotalLogs</h4>
+                    <p>Total Logs</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="bi bi-filter"></i>
+                </div>
+                <div class="stat-content">
+                    <h4>@Model.Count()</h4>
+                    <p>Filtered Results</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h4>@(Model.Any() ? Model.First().log_date.ToString("MMM dd") : "N/A")</h4>
+                    <p>Latest Activity</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <form method="get" asp-action="AuditLogs">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="search">
+                            <i class="bi bi-search"></i> Search
+                        </label>
+                        <input type="text" 
+                                id="search" 
+                                name="search" 
+                                placeholder="Search by user, action, or description..." 
+                                value="@ViewBag.Search" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="startDate">
+                            <i class="bi bi-calendar-event"></i> Start Date
+                        </label>
+                        <input type="date" 
+                                id="startDate" 
+                                name="startDate" 
+                                value="@ViewBag.StartDate" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="endDate">
+                            <i class="bi bi-calendar-check"></i> End Date
+                        </label>
+                        <input type="date" 
+                                id="endDate" 
+                                name="endDate" 
+                                value="@ViewBag.EndDate" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="sortBy">
+                            <i class="bi bi-sort-down"></i> Sort By
+                        </label>
+                        <select id="sortBy" name="sortBy">
+                            <option value="date" selected="@(ViewBag.SortBy == "date" || ViewBag.SortBy == null)">Latest First</option>
+                            <option value="date_asc" selected="@(ViewBag.SortBy == "date_asc")">Oldest First</option>
+                            <option value="user" selected="@(ViewBag.SortBy == "user")">User Name</option>
+                            <option value="action" selected="@(ViewBag.SortBy == "action")">Action</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn-filter btn-apply">
+                            <i class="bi bi-funnel-fill"></i> Apply
+                        </button>
+                        <a href="@Url.Action("AuditLogs")" class="btn-filter btn-clear">
+                            <i class="bi bi-x-circle"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="logs-table">
+            @if (Model.Any())
+            {
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Log ID</th>
+                            <th style="width: 220px;">User</th>
+                            <th style="width: 200px;">Action</th>
+                            <th>Description</th>
+                            <th style="width: 150px;">Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong style="color: #667eea;">#@log.log_id</strong>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">
+                                            @GetInitials(log.User?.full_name)
+                                        </div>
+                                        <div class="user-details">
+                                            <span class="user-name">@(log.User?.full_name ?? "Unknown User")</span>
+                                            <span class="user-email">@(log.User?.email ?? "N/A")</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="action-badge">
+                                        @(log.action ?? "Unknown Action")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="log-description" title="@log.description">
+                                        @(log.description ?? "No description")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="log-date">
+                                        <i class="bi bi-calendar3"></i> @log.log_date.ToString("MMM dd, yyyy")
+                                    </div>
+                                    <div class="log-time">
+                                        <i class="bi bi-clock"></i> @log.log_date.ToString("hh:mm tt")
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="no-logs">
+                    <i class="bi bi-inbox"></i>
+                    <h3>No Audit Logs Found</h3>
+                    <p>Try adjusting your filters to see more results</p>
+                </div>
+            }
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-set end date when start date is selected
+        document.getElementById('startDate').addEventListener('change', function() {
+            const startDate = this.value;
+            const endDateInput = document.getElementById('endDate');
+            if (startDate && !endDateInput.value) {
+                endDateInput.value = new Date().toISOString().split('T')[0];
+            }
+        });
+
+        // Show full description on hover
+        document.querySelectorAll('.log-description').forEach(function(element) {
+            element.addEventListener('click', function() {
+                alert(this.getAttribute('title'));
+            });
+        });
+    </script>
+}

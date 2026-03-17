@@ -1,0 +1,683 @@
+@inject KMS_Project.Services.Sessions.Session session;
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        .super-admin-header {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .admin-card:hover {
+            border-color: #ff9a00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 154, 0, 0.2);
+        }
+
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .status-active {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .status-inactive {
+            color: #F44336;
+            font-weight: 600;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .system-health {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .health-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .health-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+
+        .category-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .category-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9a00 0%, #ff6b00 100%);
+            transition: width 0.5s ease;
+        }
+
+        .quick-action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff9a00;
+            box-shadow: 0 8px 20px rgba(255, 154, 0, 0.3);
+        }
+
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .user-list-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+}
+@{
+    string name = session.FullName ?? "";
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+<!-- Super Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">Super Admin</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "SuperAdmin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ManageUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Manage Users</span>
+            </a>
+            <a href="@Url.Action("ManageRoles", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-shield-check"></i></span>
+                <span class="nav-text">Roles & Permissions</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("SystemSettings", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-gear-fill"></i></span>
+                <span class="nav-text">System Settings</span>
+            </a>
+            <a href="@Url.Action("AuditLogs", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Audit Logs</span>
+            </a>
+            <a href="@Url.Action("DatabaseMaintenance", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-database-fill"></i></span>
+                <span class="nav-text">Database</span>
+            </a>
+            <a href="@Url.Action("SystemAnalytics", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="@Url.Action("ArchivedUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Admins</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width: 100%;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="super-admin-header" data-aos="fade-down">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-shield-shaded"></i>
+                        Super Administrator
+                    </h1>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">System-wide control and monitoring</p>
+                    <span class="role-badge">@session.FullName</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" style="width: 60px; height: 60px; font-size: 24px; background: rgba(255,255,255,0.2);">@initials</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Overview Cards -->
+        <section class="stats-section">
+            <h2 class="card-title" style="margin-bottom: 20px;" data-aos="fade-up">
+                <i class="bi bi-bar-chart-line-fill"></i> System Overview
+            </h2>
+            <div class="stats-grid">
+                <!-- Total Users -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="800">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <span><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Users</h3>
+                        <p class="stat-number">@ViewBag.TotalUsers</p>
+                        <span class="stat-change neutral">System-wide</span>
+                    </div>
+                </div>
+
+                <!-- Active Users -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="900">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <span><i class="bi bi-person-check-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Active Users</h3>
+                        <p class="stat-number">@ViewBag.ActiveUsers</p>
+                        <span class="stat-change positive">+@((ViewBag.ActiveUsers * 100.0 / ViewBag.TotalUsers).ToString("F1"))%</span>
+                    </div>
+                </div>
+
+                <!-- Total Admins -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <span><i class="bi bi-shield-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Administrators</h3>
+                        <p class="stat-number">@ViewBag.TotalAdmins</p>
+                        <span class="stat-change neutral">System roles</span>
+                    </div>
+                </div>
+
+                <!-- Knowledge Items -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1100">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        <span><i class="bi bi-book-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Knowledge Items</h3>
+                        <p class="stat-number">@ViewBag.TotalKnowledgeItems</p>
+                        <span class="stat-change neutral">@ViewBag.ActiveKnowledge Active</span>
+                    </div>
+                </div>
+
+                <!-- Total Revenue -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1200">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);">
+                        <span><i class="bi bi-cash-stack"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Revenue</h3>
+                        <p class="stat-number">₱@ViewBag.TotalRevenue.ToString("N0")</p>
+                        <span class="stat-change positive">All time</span>
+                    </div>
+                </div>
+
+                <!-- Subscriptions -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1300">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
+                        <span><i class="bi bi-credit-card-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Subscriptions</h3>
+                        <p class="stat-number">@ViewBag.TotalSubscriptions</p>
+                        <span class="stat-change neutral">@ViewBag.ActiveSubscriptions Active</span>
+                    </div>
+                </div>
+
+                <!-- Downloads Today -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1400">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);">
+                        <span><i class="bi bi-download"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Downloads Today</h3>
+                        <p class="stat-number">@ViewBag.TodayDownloads</p>
+                        <span class="stat-change neutral">@ViewBag.TotalDownloads Total</span>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1500">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #00BCD4 0%, #0097A7 100%);">
+                        <span><i class="bi bi-folder-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Categories</h3>
+                        <p class="stat-number">@ViewBag.TotalCategories</p>
+                        <span class="stat-change neutral">@ViewBag.TotalRoles Roles</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="content-card" style="margin-top: 30px;" data-aos="fade-up">
+            <h2 class="card-title"><i class="bi bi-lightning-fill"></i> Quick Actions</h2>
+            <div class="quick-action-grid">
+                <a href="@Url.Action("ManageUsers", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="bi bi-person-gear"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">Manage Users</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">Add, edit, or remove users</p>
+                </a>
+
+                <a href="@Url.Action("ManageRoles", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">Manage Roles</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">Configure role permissions</p>
+                </a>
+
+                <a href="@Url.Action("SystemSettings", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <i class="bi bi-sliders"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">System Config</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">Adjust system settings</p>
+                </a>
+
+                <a href="@Url.Action("AuditLogs", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">Audit Logs</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">View system activity logs</p>
+                </a>
+
+                <a href="@Url.Action("DatabaseMaintenance", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
+                        <i class="bi bi-database-gear"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">Database</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">Backup & maintenance</p>
+                </a>
+
+                <a href="@Url.Action("SystemAnalytics", "SuperAdmin")" class="action-card">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h4 style="margin: 10px 0 5px;">Analytics</h4>
+                    <p style="font-size: 12px; color: #666; margin: 0;">Detailed system analytics</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Two Column Layout -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 30px;">
+            <!-- System Health -->
+            <div class="content-card" data-aos="fade-right">
+                <h2 class="card-title"><i class="bi bi-heart-pulse-fill"></i> System Health</h2>
+                <div class="system-health">
+                    <div class="health-item">
+                        <i class="bi bi-speedometer2" style="font-size: 24px; color: #4CAF50;"></i>
+                        <div class="health-value">@ViewBag.SystemUptime</div>
+                        <div style="font-size: 12px; color: #666;">Uptime</div>
+                    </div>
+                    <div class="health-item">
+                        <i class="bi bi-activity" style="font-size: 24px; color: #2196F3;"></i>
+                        <div class="health-value">@ViewBag.ApiResponseTime</div>
+                        <div style="font-size: 12px; color: #666;">Response Time</div>
+                    </div>
+                    <div class="health-item">
+                        <i class="bi bi-hdd-fill" style="font-size: 24px; color: #ff9a00;"></i>
+                        <div class="health-value" style="font-size: 18px;">@ViewBag.DatabaseSize</div>
+                        <div style="font-size: 12px; color: #666;">DB Size</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Roles Distribution -->
+            <div class="content-card" data-aos="fade-left">
+                <h2 class="card-title"><i class="bi bi-pie-chart-fill"></i> User Distribution</h2>
+                <div style="margin-top: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><i class="bi bi-mortarboard-fill"></i> Students</span>
+                            <strong>@ViewBag.TotalStudents</strong>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: @((ViewBag.TotalStudents * 100.0 / ViewBag.TotalUsers))%;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><i class="bi bi-person-badge-fill"></i> Content Managers</span>
+                            <strong>@ViewBag.TotalContentManagers</strong>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: @((ViewBag.TotalContentManagers * 100.0 / ViewBag.TotalUsers))%; background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><i class="bi bi-shield-fill"></i> Administrators</span>
+                            <strong>@ViewBag.TotalAdmins</strong>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: @((ViewBag.TotalAdmins * 100.0 / ViewBag.TotalUsers))%; background: linear-gradient(90deg, #ff9a00 0%, #ff6b00 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Administrators -->
+        <section class="content-card" style="margin-top: 30px;" data-aos="fade-up">
+            <h2 class="card-title"><i class="bi bi-shield-lock-fill"></i> System Administrators</h2>
+            <div class="admin-grid">
+                @if (ViewBag.SystemAdmins != null)
+                {
+                    @foreach (var admin in ViewBag.SystemAdmins)
+                    {
+                        var adminInitials = "AD";
+                        if (!string.IsNullOrEmpty(admin.full_name))
+                        {
+                            var parts = admin.full_name.Split(' ');
+                            if (parts.Length > 1)
+                            {
+                                adminInitials = string.Concat(parts[0][0], parts[1][0]);
+                            }
+                            else if (parts.Length > 0 && parts[0].Length > 0)
+                            {
+                                adminInitials = string.Concat(parts[0][0], parts[0].Length > 1 ? parts[0][1] : ' ');
+                            }
+                        }
+
+                        <div class="admin-card">
+                            <div class="admin-avatar">@adminInitials</div>
+                            <strong style="display: block; margin-bottom: 5px;">@admin.full_name</strong>
+                            <div style="font-size: 12px; color: #666; margin-bottom: 5px;">
+                                <i class="bi bi-envelope"></i> @admin.email
+                            </div>
+                            <div style="font-size: 12px; margin-bottom: 5px;">
+                                <span style="background: #e3f2fd; color: #1976d2; padding: 3px 8px; border-radius: 12px; font-weight: 600;">
+                                    @admin.Roles?.role_name
+                                </span>
+                            </div>
+                            <div style="font-size: 12px;" class="@(admin.status == "Active" ? "status-active" : "status-inactive")">
+                                <i class="bi @(admin.status == "Active" ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+                                @admin.status
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+
+        <!-- Recent Activity & Top Categories -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-top: 30px;">
+            <!-- Recent System Activities -->
+            <div class="content-card" data-aos="fade-right">
+                <h2 class="card-title"><i class="bi bi-activity"></i> Recent System Activity</h2>
+                <div class="activity-list" style="max-height: 400px; overflow-y: auto;">
+                    @if (ViewBag.RecentActivities != null)
+                    {
+                        @foreach (var activity in ViewBag.RecentActivities)
+                        {
+                            var iconClass = "bi-info-circle";
+                            var bgColor = "#999";
+                            
+                            if (activity.action?.ToLower().Contains("created") == true || activity.action?.ToLower().Contains("add") == true)
+                            {
+                                iconClass = "bi-plus-circle-fill";
+                                bgColor = "#4CAF50";
+                            }
+                            else if (activity.action?.ToLower().Contains("updated") == true || activity.action?.ToLower().Contains("edit") == true)
+                            {
+                                iconClass = "bi-pencil-square";
+                                bgColor = "#2196F3";
+                            }
+                            else if (activity.action?.ToLower().Contains("deleted") == true)
+                            {
+                                iconClass = "bi-trash-fill";
+                                bgColor = "#F44336";
+                            }
+                            else if (activity.action?.ToLower().Contains("approved") == true)
+                            {
+                                iconClass = "bi-check-circle-fill";
+                                bgColor = "#4CAF50";
+                            }
+
+                            var timeAgo = (DateTime.Now - activity.log_date).TotalMinutes;
+                            var timeDisplay = timeAgo < 60 ? $"{(int)timeAgo}m ago" : 
+                                            timeAgo < 1440 ? $"{(int)(timeAgo/60)}h ago" : 
+                                            $"{(int)(timeAgo/1440)}d ago";
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: @bgColor;"><i class="bi @iconClass"></i></div>
+                                <div class="activity-details">
+                                    <p class="activity-text">@activity.action</p>
+                                    <span class="activity-time">
+                                        @(activity.User?.full_name ?? "System") 
+                                        <span style="color: #999;">• @timeDisplay</span>
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Top Categories -->
+            <div class="content-card" data-aos="fade-left">
+                <h2 class="card-title"><i class="bi bi-star-fill"></i> Top Categories</h2>
+                <div style="margin-top: 20px;">
+                    @if (ViewBag.TopCategories != null)
+                    {
+                        var maxCount = ViewBag.TopCategories.Count > 0 ? ViewBag.TopCategories[0].Count : 1;
+                        
+                        @foreach (var category in ViewBag.TopCategories)
+                        {
+                            var percentage = maxCount > 0 ? (category.Count * 100.0 / maxCount) : 0;
+                            
+                            <div style="margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-size: 14px;">@category.CategoryName</span>
+                            <strong style="color: #ff9a00;">@category.Count</strong>
+                                </div>
+                                <div class="category-bar">
+                                    <div class="category-fill" style="width: @percentage%;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <section class="content-card" style="margin-top: 30px;" data-aos="fade-up">
+            <h2 class="card-title"><i class="bi bi-person-plus-fill"></i> Recent User Registrations</h2>
+            <div style="margin-top: 20px;">
+                @if (ViewBag.RecentUsers != null)
+                {
+                    @foreach (var user in ViewBag.RecentUsers)
+                    {
+                        var userInitials = "U";
+                        if (!string.IsNullOrEmpty(user.full_name))
+                        {
+                            var parts = user.full_name.Split(' ');
+                            if (parts.Length > 1)
+                            {
+                                userInitials = string.Concat(parts[0][0], parts[1][0]);
+                            }
+                            else if (parts.Length > 0 && parts[0].Length > 0)
+                            {
+                                userInitials = string.Concat(parts[0][0], parts[0].Length > 1 ? parts[0][1] : ' ');
+                            }
+                        }
+
+                        <div class="user-list-item">
+                            <div class="user-avatar-small">@userInitials</div>
+                            <div style="flex: 1;">
+                                <strong style="display: block;">@user.full_name</strong>
+                                <small style="color: #666;">@user.email</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                                    @user.Roles?.role_name
+                                </span>
+                                <div style="font-size: 11px; color: #999; margin-top: 5px;">
+                                    @user.created_at.ToString("MMM dd, yyyy")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        // Refresh analytics function
+        function refreshAnalytics() {
+            location.reload();
+        }
+    </script>
+}

@@ -1,0 +1,168 @@
+﻿@section Style {
+    <link rel="stylesheet" href="~/css/login.css" />
+}
+@model KMS_Project.Models.Data_Binding.RegisterViewModel;
+
+
+<!-- Main -->
+<main>
+    <div class="container-friends">
+        <div class="friends-content">
+            <div class="container-text">
+                <h2>Join SharpenKnow!</h2>
+                <p>Create an account to start your learning journey</p>
+            </div>
+            <img src="~/assets/images/register-image.png" alt="Register Illustration" class="friends-illustration"
+                data-aos="fade-right" data-aos-duration="2500" onerror="this.src='/assets/images/login-image.png'">
+        </div>
+    </div>
+    
+    <!-- Registration Form Section -->
+    <div class="container-form">
+        <div>
+            <div class="divider-vertical"></div>
+        </div>
+        <section class="hero-section" style="height: 90px; display: flex; align-items: center; justify-content: center; padding: 100px 20px;"
+            data-aos="fade-up" data-aos-duration="1500">
+            <div class="hero-content" style=" width: 700px;">
+                
+                <div class="login-form-container" style="background: white; padding: 50px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+                    @if (TempData["RegisterError"] != null)
+                    {
+                        <div style="
+                                background-color: #f8d7da;
+                                color: #842029;
+                                padding: 18px 20px;
+                                border-radius: 10px;
+                                margin-bottom: 20px;
+                                border: 1px solid #f5c2c7;
+                                text-align: center;
+                                font-weight: 500;">
+                            <div style="margin-bottom: 8px;">
+                                @TempData["RegisterError"]
+                            </div>
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Register" asp-controller="Auth" style="display: flex; flex-direction: column; gap: 20px;">
+                        
+                        <!-- Full Name Section -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="firstName" style="font-weight: 600; color: #333; font-size: 16px;">First Name</label>
+                                <input type="text" id="firstName" asp-for="FirstName" placeholder="First name" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                            
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="lastName" style="font-weight: 600; color: #333; font-size: 16px;">Last Name</label>
+                                <input type="text" id="lastName" asp-for="LastName" placeholder="Last name" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="mi" style="font-weight: 600; color: #333; font-size: 16px;">Middle Initial</label>
+                                <input type="text" id="mi" asp-for="MiddleInitial" placeholder="M.I. (Optional)" maxlength="1"
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                            
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="email" style="font-weight: 600; color: #333; font-size: 16px;">Email Address</label>
+                                <input type="email" id="email" asp-for="Email" placeholder="Enter your email" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                        </div>
+
+                        <!-- Password Container -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="password" style="font-weight: 600; color: #333; font-size: 16px;">Password</label>
+                                <input type="password" id="password" asp-for="Password" placeholder="Create a password" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                            
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="confirmPassword" style="font-weight: 600; color: #333; font-size: 16px;">Confirm Password</label>
+                                <input type="password" id="confirmPassword" asp-for="ConfirmPassword" placeholder="Confirm your password" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+                        </div>
+
+                        <div id="passwordRequirements" style="display: grid;
+                                            grid-template-columns: 1fr 1fr;
+                                            gap: 6px 20px;
+                                            font-size: 12px;
+                                            margin-top: 5px;">
+                            <p id="reqLength" style="color: red;">• At least 12 characters</p>
+                            <p id="reqUpper" style="color: red;">• At least 1 uppercase letter</p>
+                            <p id="reqLower" style="color: red;">• At least 1 lowercase letter</p>
+                            <p id="reqNumber" style="color: red;">• At least 1 number</p>
+                            <p id="reqSymbol" style="color: red;">• At least 1 special character</p>
+                        </div>
+                        
+                        <div style="margin-top: 10px;">
+                            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 14px; color: #666;">
+                                <input type="checkbox" name="agreeTerms" style="cursor: pointer; margin-top: 3px;">
+                                <span>I agree to the <a href="#" style="color: #ff9a00; text-decoration: none; font-weight: 600;">Terms of Service</a> and <a href="#" style="color: #ff9a00; text-decoration: none; font-weight: 600;">Privacy Policy</a></span>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; padding: 18px 50px; border: none; border-radius: 30px; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(255, 154, 0, 0.3); margin-top: 10px;">
+                            Create Account
+                        </button>
+                        
+                        <div style="text-align: center; margin-top: 15px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                            <p style="color: #666; font-size: 14px;">
+                                Already have an account? 
+                                <a href="@Url.Action("Login", "Auth")" style="color: #ff9a00; text-decoration: none; font-weight: 700; transition: color 0.3s;">Login</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+    const passwordInput = document.getElementById("password");
+    const form = document.querySelector("form");
+
+    const reqLength = document.getElementById("reqLength");
+    const reqUpper = document.getElementById("reqUpper");
+    const reqLower = document.getElementById("reqLower");
+    const reqNumber = document.getElementById("reqNumber");
+    const reqSymbol = document.getElementById("reqSymbol");
+
+    function validatePassword() {
+        const password = passwordInput.value;
+
+        const hasLength = password.length >= 12;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSymbol = /[^A-Za-z0-9]/.test(password);
+
+        reqLength.style.color = hasLength ? "green" : "red";
+        reqUpper.style.color = hasUpper ? "green" : "red";
+        reqLower.style.color = hasLower ? "green" : "red";
+        reqNumber.style.color = hasNumber ? "green" : "red";
+        reqSymbol.style.color = hasSymbol ? "green" : "red";
+
+        return hasLength && hasUpper && hasLower && hasNumber && hasSymbol;
+    }
+
+    passwordInput.addEventListener("input", validatePassword);
+
+    form.addEventListener("submit", function (e) {
+        if (!validatePassword()) {
+            e.preventDefault();
+            alert("Password does not meet the required standards.");
+        }
+    });
+</script>
+}
+

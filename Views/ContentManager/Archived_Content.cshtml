@@ -1,0 +1,460 @@
+@model IEnumerable<KMS_Project.Models.Knowledge_Item>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/content-manager.css" />
+    <style>
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .content-title h1 {
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-subtitle {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .filter-controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr 150px;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #6c757d;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .content-table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .content-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .content-table thead {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .content-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .content-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .content-table tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        .content-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-archive {
+            background: #e0e0e0;
+            color: #424242;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-view {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .btn-view:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        .btn-restore {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .btn-restore:hover {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .content-type-icon {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #f5f5f5;
+            color: #666;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .author-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .total-count {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+    </style>
+}
+
+<!-- Content Manager Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="manager-label">Content Manager</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ReviewQueue", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-clipboard-check-fill"></i></span>
+                <span class="nav-text">Review Queue</span>
+            </a>
+            <a href="@Url.Action("Course", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-collection-fill"></i></span>
+                <span class="nav-text">All Content</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Archived_Content", "ContentManager")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Content</span>
+            </a>
+            <a href="@Url.Action("Archived_BestPractices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Best Practices</span>
+            </a>
+            <a href="@Url.Action("Archived_LessonsLearned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Analytics", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            </div>
+        }
+
+        <!-- Header -->
+        <div class="content-header">
+            <div class="content-title">
+                <div>
+                    <h1><i class="bi bi-archive-fill"></i> Archived Content</h1>
+                    <p class="content-subtitle">View and restore archived knowledge resources</p>
+                    <span class="total-count">
+                        <i class="bi bi-files"></i> @Model.Count() Archived Items
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-section">
+            <form method="get" asp-action="Archived_Content">
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label><i class="bi bi-search"></i> Search</label>
+                        <input type="text" name="search" value="@ViewBag.SearchTerm" placeholder="Search by title or description..." />
+                    </div>
+                    <div class="filter-group">
+                        <label><i class="bi bi-folder"></i> Category</label>
+                        <select name="category">
+                            <option value="">All Categories</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var cat in ViewBag.Categories)
+                                {
+                                    var isSelected = ViewBag.SelectedCategory == cat.category_id.ToString();
+                                    @if (isSelected)
+                                    {
+                                        <option value="@cat.category_id" selected>
+                                            @cat.category_name
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@cat.category_id">
+                                            @cat.category_name
+                                        </option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="filter-btn">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Content Table -->
+        <div class="content-table-container">
+            @if (Model != null && Model.Any())
+            {
+                <table class="content-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Author</th>
+                            <th>Status</th>
+                            <th>Archived Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var initials = "UN";
+                            if (item.Users?.full_name != null)
+                            {
+                                var parts = item.Users.full_name.Split(' ');
+                                if (parts.Length > 1)
+                                {
+                                    initials = string.Concat(parts[0][0], parts[1][0]);
+                                }
+                                else if (parts.Length > 0 && parts[0].Length > 0)
+                                {
+                                    initials = string.Concat(parts[0][0], parts[0].Length > 1 ? parts[0][1] : ' ');
+                                }
+                            }
+
+                            <tr>
+                                <td>
+                                    <strong>@item.title</strong>
+                                    @if (!string.IsNullOrEmpty(item.description))
+                                    {
+                                        <br />
+                                        <small style="color: #666;">@(item.description.Length > 60 ? item.description.Substring(0, 60) + "..." : item.description)</small>
+                                    }
+                                </td>
+                                <td>@(item.Category?.category_name ?? "Uncategorized")</td>
+                                <td>
+                                    <span class="content-type-icon">
+                                        @if (item.content_type?.ToLower().Contains("pdf") == true)
+                                        {
+                                            <i class="bi bi-file-pdf"></i>
+                                        }
+                                        else if (item.content_type?.ToLower().Contains("video") == true)
+                                        {
+                                            <i class="bi bi-camera-video"></i>
+                                        }
+                                        else if (item.content_type?.ToLower().Contains("document") == true)
+                                        {
+                                            <i class="bi bi-file-text"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-file-earmark"></i>
+                                        }
+                                        @item.content_type
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="author-info">
+                                        <div class="author-avatar">@initials</div>
+                                        <span>@(item.Users?.full_name ?? "Unknown")</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-archive">@item.status</span>
+                                </td>
+                                <td>@item.created_at.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="action-btns">
+                                        <a href="@Url.Action("Details", "ContentManager", new { id = item.knowledge_id })" class="btn-action btn-view" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form method="post" asp-action="Unarchive" asp-route-id="@item.knowledge_id" style="display: inline;" onsubmit="return confirm('Are you sure you want to restore this item?');">
+                                            <button type="submit" class="btn-action btn-restore" title="Restore">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="no-data">
+                    <i class="bi bi-archive"></i>
+                    <h3>No Archived Content</h3>
+                    <p>There are currently no archived items</p>
+                </div>
+            }
+        </div>
+    </main>
+</div>

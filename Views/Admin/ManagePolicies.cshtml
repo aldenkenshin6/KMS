@@ -1,0 +1,247 @@
+@model IEnumerable<KMS_Project.Models.Policy>
+@inject KMS_Project.Services.Sessions.Session session;
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+}
+@{
+    string name = session.FullName ?? "";
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+<!-- Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header" style="margin-bottom: 30px;">
+            <div class="header-left">
+                <h1>Policy Management</h1>
+                <p class="header-subtitle">Create and manage organizational policies (requires Super Admin approval)</p>
+            </div>
+            <div class="header-right">
+                <a href="@Url.Action("CreatePolicy", "Admin")" class="btn btn-primary" style="background: linear-gradient(135deg, #ff9a00, #ff6b00); border: none; padding: 12px 24px; border-radius: 8px; color: white; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.3); transition: all 0.3s ease;">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Create Policy
+                </a>
+            </div>
+        </header>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger" style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Filter and Search -->
+        <div class="filter-section" style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <div class="d-flex justify-content-between align-items-center gap-3">
+                <div class="search-box" style="flex: 1; max-width: 400px; position: relative;">
+                    <span class="search-icon" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #999;">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="searchPolicies" class="form-control" placeholder="Search policies..." style="padding-left: 45px; border-radius: 8px;" />
+                </div>
+                <div class="filter-dropdown">
+                    <select class="form-select" style="border-radius: 8px; min-width: 150px;" onchange="window.location.href='@Url.Action("ManagePolicies", "Admin")?status=' + this.value">
+                        <option value="">All Statuses</option>
+                        @if (ViewBag.SelectedStatus == "Draft")
+                        {
+                            <option value="Draft" selected>Draft</option>
+                        }
+                        else
+                        {
+                            <option value="Draft">Draft</option>
+                        }
+                        @if (ViewBag.SelectedStatus == "Active")
+                        {
+                            <option value="Active" selected>Active</option>
+                        }
+                        else
+                        {
+                            <option value="Active">Active</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Policy Cards -->
+        <section class="content-section">
+            @if (Model != null && Model.Any())
+            {
+                <div class="policy-grid" id="policyList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 24px;">
+                    @foreach (var policy in Model)
+                    {
+                        <div class="policy-card" data-title="@(policy.title?.ToLower() ?? "")" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; overflow: hidden; border-left: 4px solid @(policy.status == "Draft" ? "#ffc107" : policy.status == "Active" ? "#28a745" : "#6c757d");">
+                            <div class="card-header" style="padding: 20px 24px;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h3 class="card-title" style="color: #ff6b00; flex: 1; font-size: 1.25rem; font-weight: 600; margin: 0;">
+                                        @policy.title
+                                    </h3>
+                                    <div class="d-flex gap-2 align-items-center">
+                                        <span class="badge" style="background: @(policy.status == "Draft" ? "#ffc107" : policy.status == "Active" ? "#28a745" : "#6c757d"); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem;">
+                                            @policy.status
+                                        </span>
+                                        <span class="badge" style="background: linear-gradient(135deg, #ff9a00, #ff6b00); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem;">
+                                            v@policy.version
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body" style="padding: 0 24px 20px 24px;">
+                                <div class="policy-content" style="color: #555; line-height: 1.6; max-height: 120px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;">
+                                    @policy.content
+                                </div>
+                            </div>
+                            <div class="card-footer" style="padding: 15px 24px; border-top: 1px solid #e0e0e0; background: #f8f9fa; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #666;">
+                                <span>
+                                    <i class="bi bi-person-fill"></i> 
+                                    Created by: @policy.CreatedBy?.full_name
+                                </span>
+                                @if (policy.status == "Draft")
+                                {
+                                    <span class="text-warning" style="font-weight: 500;">
+                                        <i class="bi bi-clock-history"></i> Pending Approval
+                                    </span>
+                                }
+                                else if (policy.status == "Active" && policy.ApprovedBy != null)
+                                {
+                                    <span class="text-success" style="font-weight: 500;">
+                                        <i class="bi bi-check-circle-fill"></i> Approved by @policy.ApprovedBy.full_name
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <!-- Empty State -->
+                <div class="empty-state" style="text-align: center; padding: 80px 20px;">
+                    <div style="font-size: 5rem; color: #ddd; margin-bottom: 20px;">
+                        <i class="bi bi-file-text"></i>
+                    </div>
+                    <h3 style="color: #666; margin-bottom: 10px; font-size: 1.5rem;">No Policies Found</h3>
+                    <p style="color: #999; font-size: 1rem; margin-bottom: 20px;">Start by creating your first policy.</p>
+                    <a href="@Url.Action("CreatePolicy", "Admin")" class="btn btn-primary" style="background: linear-gradient(135deg, #ff9a00, #ff6b00); border: none; padding: 12px 24px; border-radius: 8px; color: white; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        Create Policy
+                    </a>
+                </div>
+            }
+        </section>
+    </main>
+</div>
+
+<style>
+    .policy-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12) !important;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(255, 107, 0, 0.4) !important;
+    }
+
+    @@media (max-width: 768px) {
+        .policy-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<script>
+    // Search functionality
+    document.getElementById('searchPolicies')?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase().trim();
+        const policyCards = document.querySelectorAll('.policy-card');
+        
+        policyCards.forEach(card => {
+            const title = card.getAttribute('data-title');
+            if (title.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+</script>

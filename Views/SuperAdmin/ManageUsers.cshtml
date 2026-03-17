@@ -1,0 +1,1421 @@
+@model IEnumerable<KMS_Project.Models.User>
+@inject KMS_Project.Services.Sessions.Session session;
+
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        .super-admin-header {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #ff9a00 0%, #ff6b00 100%);
+        }
+
+        .user-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0 auto;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-inactive {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .btn-status {
+            padding: 5px 15px;
+            font-size: 13px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-activate {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+        }
+
+        .btn-activate:hover {
+            background-color: #45a049;
+        }
+
+        .btn-deactivate {
+            background-color: #f44336;
+            color: white;
+            border: none;
+        }
+
+        .btn-deactivate:hover {
+            background-color: #da190b;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            padding: 15px;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .pagination-info {
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .pagination-info span {
+            font-weight: 700;
+            color: #ff9a00;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .items-per-page {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .items-per-page label {
+            font-weight: 600;
+        }
+
+        .items-per-page select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            background: white;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .items-per-page select:hover {
+            border-color: #ff9a00;
+        }
+
+        .items-per-page select:focus {
+            outline: none;
+            border-color: #ff9a00;
+            box-shadow: 0 0 0 3px rgba(255, 154, 0, 0.1);
+        }
+
+        .pagination {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .pagination button {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #555;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            min-width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pagination button:hover:not(:disabled):not(.active) {
+            border-color: #ff9a00;
+            color: #ff9a00;
+            background: #fff8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 154, 0, 0.15);
+        }
+
+        .pagination button.active {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(255, 154, 0, 0.3);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .pagination .page-ellipsis {
+            padding: 10px 8px;
+            color: #999;
+            font-weight: 600;
+        }
+
+        #prevPage, #nextPage {
+            font-size: 16px;
+        }
+
+        #pageNumbers {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 992px) {
+            .pagination-container {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .pagination-info {
+                text-align: center;
+                width: 100%;
+            }
+
+            .pagination-controls {
+                flex-direction: column;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .items-per-page {
+                justify-content: center;
+            }
+
+            .pagination {
+                justify-content: center;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .pagination button {
+                padding: 8px 10px;
+                min-width: 35px;
+                height: 35px;
+                font-size: 12px;
+            }
+
+            .pagination {
+                gap: 4px;
+            }
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .role-badge {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-label {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+    </style>
+}
+
+@{
+    string name = session.FullName ?? "";
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+<!-- Super Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Super Admin</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ManageUsers", "SuperAdmin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Manage Users</span>
+            </a>
+            <a href="@Url.Action("ManageRoles", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-shield-check"></i></span>
+                <span class="nav-text">Roles & Permissions</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("SystemSettings", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-gear-fill"></i></span>
+                <span class="nav-text">System Settings</span>
+            </a>
+            <a href="@Url.Action("AuditLogs", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Audit Logs</span>
+            </a>
+            <a href="@Url.Action("DatabaseMaintenance", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-database-fill"></i></span>
+                <span class="nav-text">Database</span>
+            </a>
+            <a href="@Url.Action("SystemAnalytics", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="@Url.Action("ArchivedUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Admins</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width: 100%;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="super-admin-header" data-aos="fade-down">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-people-fill"></i>
+                        Manage Users
+                    </h1>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">View and manage all user accounts in the system</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" style="width: 60px; height: 60px; font-size: 24px; background: rgba(255,255,255,0.2);">@initials</div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Alert Messages -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <form method="get" asp-action="ManageUsers">
+                    <div class="row align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Filter by Role</label>
+                            <select name="role" class="form-select">
+                                <option value="">All Roles</option>
+                                @if (ViewBag.Roles != null)
+                                {
+                                    foreach (var role in ViewBag.Roles)
+                                    {
+                                        if (ViewBag.SelectedRole == role.role_name)
+                                        {
+                                            <option value="@role.role_name" selected>@role.role_name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@role.role_name">@role.role_name</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Filter by Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+                                @if (ViewBag.SelectedStatus == "Active")
+                                {
+                                    <option value="Active" selected>Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                }
+                                else if (ViewBag.SelectedStatus == "Inactive")
+                                {
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive" selected>Inactive</option>
+                                }
+                                else
+                                {
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="bi bi-funnel"></i> Apply Filters
+                            </button>
+                            <a href="@Url.Action("ManageUsers")" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Admin Button and User Count -->
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <h5 class="text-muted mb-0">
+                    <i class="bi bi-person-check"></i> Total Users: <strong>@Model.Count()</strong>
+                </h5>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAdminModal" style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); border: none;">
+                    <i class="bi bi-person-plus-fill"></i> Add Admin
+                </button>
+            </div>
+
+            <!-- Users Table -->
+            <div class="user-table">
+                @if (Model.Any())
+                {
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px; text-align: center;">Avatar</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th style="text-align: center;">Status</th>
+                                <th>Created Date</th>
+                                <th style="text-align: center; width: 200px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <div class="user-avatar">
+                                            @if (!string.IsNullOrEmpty(user.full_name))
+                                            {
+                                                @user.full_name.Substring(0, 1).ToUpper()
+                                            }
+                                            else
+                                            {
+                                                @:?
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>@user.full_name</strong>
+                                        @if (user.user_id == session.UserId)
+                                        {
+                                            <span class="badge bg-info ms-2">You</span>
+                                        }
+                                    </td>
+                                    <td>@user.email</td>
+                                    <td>
+                                        @if (user.Roles != null)
+                                        {
+                                            <span class="role-badge">@user.Roles.role_name</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="role-badge">No Role</span>
+                                        }
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if (user.status == "Active")
+                                        {
+                                            <span class="status-badge status-active">
+                                                <i class="bi bi-check-circle"></i> Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge status-inactive">
+                                                <i class="bi bi-x-circle"></i> Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>@user.created_at.ToString("MMM dd, yyyy")</td>
+                                    <td style="text-align: center;">
+                                        <button class="btn btn-sm btn-info me-1" title="View" onclick="openViewModal(@user.user_id)" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); border: none;">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-warning me-1" title="Edit" onclick="openEditModal(@user.user_id)" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); border: none; color: white;">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        @if (user.user_id != session.UserId)
+                                        {
+                                            @if (user.status == "Active")
+                                            {
+                                                <form method="post" asp-action="UpdateUserStatus" style="display: inline;" 
+                                                      onsubmit="return confirm('Are you sure you want to deactivate @user.full_name? They will not be able to login.');">
+                                                    <input type="hidden" name="userId" value="@user.user_id" />
+                                                    <input type="hidden" name="newStatus" value="Inactive" />
+                                                    <button type="submit" class="btn btn-status btn-deactivate btn-sm">
+                                                        <i class="bi bi-x-circle"></i> Inactive
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form method="post" asp-action="UpdateUserStatus" style="display: inline;" 
+                                                      onsubmit="return confirm('Are you sure you want to activate @user.full_name? They will be able to login again.');">
+                                                    <input type="hidden" name="userId" value="@user.user_id" />
+                                                    <input type="hidden" name="newStatus" value="Active" />
+                                                    <button type="submit" class="btn btn-status btn-activate btn-sm">
+                                                        <i class="bi bi-check-circle"></i> Active
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Cannot Edit</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination Controls -->
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            Showing <span id="startItem">1</span> to <span id="endItem">10</span> of <span id="totalItems">@Model.Count()</span> entries
+                        </div>
+                        <div class="pagination-controls">
+                            <div class="items-per-page">
+                                <label>Rows per page:</label>
+                                <select id="itemsPerPage">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div class="pagination">
+                                <button id="prevPage" title="Previous page">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers"></div>
+                                <button id="nextPage" title="Next page">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-people" style="font-size: 60px; color: #ccc;"></i>
+                        <h5 class="text-muted mt-3">No users found</h5>
+                        <p class="text-muted">Try adjusting your filters to see more results.</p>
+                    </div>
+                }
+            </div>
+        </main>
+</div>
+
+@section Scripts {
+    <script>
+        // Pagination JavaScript
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let totalItems = 0;
+        let tableRows = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all table rows
+            const tbody = document.querySelector('.user-table tbody');
+            if (!tbody) return;
+            
+            tableRows = Array.from(tbody.querySelectorAll('tr'));
+            totalItems = tableRows.length;
+            
+            // Initialize pagination
+            document.getElementById('itemsPerPage').addEventListener('change', function() {
+                itemsPerPage = parseInt(this.value);
+                currentPage = 1;
+                updatePagination(true);
+            });
+            
+            document.getElementById('prevPage').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updatePagination(true);
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', function() {
+                const totalPages = Math.ceil(totalItems / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updatePagination(true);
+                }
+            });
+            
+            // Initial pagination setup
+            updatePagination(false);
+        });
+
+        function updatePagination(scrollToTop = false) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+            const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+            
+            // Update info text with animation
+            animateNumber('startItem', startItem);
+            animateNumber('endItem', endItem);
+            animateNumber('totalItems', totalItems);
+            
+            // Show/hide table rows with fade effect
+            tableRows.forEach((row, index) => {
+                if (index >= startItem - 1 && index < endItem) {
+                    row.style.display = '';
+                    row.style.animation = 'fadeIn 0.3s ease-in';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Update page buttons
+            document.getElementById('prevPage').disabled = currentPage === 1 || totalPages === 0;
+            document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Generate page numbers
+            generatePageNumbers(totalPages);
+            
+            // Scroll to top of table smoothly
+            if (scrollToTop) {
+                const tableContainer = document.querySelector('.user-table');
+                if (tableContainer) {
+                    tableContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            element.textContent = targetValue;
+        }
+
+        function generatePageNumbers(totalPages) {
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            pageNumbersContainer.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            const maxVisiblePages = window.innerWidth < 576 ? 3 : 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            // Adjust start page if we're near the end
+            if (endPage - startPage < maxVisiblePages - 1) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1); 
+            }
+            
+            // First page button
+            if (startPage > 1) {
+                pageNumbersContainer.appendChild(createPageButton(1));
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.innerHTML = '&middot;&middot;&middot;';
+                    pageNumbersContainer.appendChild(ellipsis);
+                }
+            }
+            
+            // Page number buttons
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbersContainer.appendChild(createPageButton(i));
+            }
+            
+            // Last page button
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.innerHTML = '&middot;&middot;&middot;';
+                    pageNumbersContainer.appendChild(ellipsis);
+                }
+                pageNumbersContainer.appendChild(createPageButton(totalPages));
+            }
+        }
+
+        function createPageButton(pageNum) {
+            const button = document.createElement('button');
+            button.textContent = pageNum;
+            button.className = pageNum === currentPage ? 'active' : '';
+            button.title = `Go to page ${pageNum}`;
+            button.addEventListener('click', function() {
+                if (currentPage !== pageNum) {
+                    currentPage = pageNum;
+                    updatePagination(true);
+                }
+            });
+            return button;
+        }
+
+        // Add CSS animation for fade in
+        const style = document.createElement('style');
+        style.textContent = `
+            @@keyframes fadeIn {
+                from { opacity: 0; transform: translateY(5px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+    <!-- Add Admin Modal -->
+    <div class="modal fade" id="addAdminModal" tabindex="-1" aria-labelledby="addAdminModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); color: white;">
+                    <h5 class="modal-title" id="addAdminModalLabel">
+                        <i class="bi bi-person-plus-fill"></i> Add New Admin
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addAdminForm" method="post" action="@Url.Action("AddAdminUser", "SuperAdmin")">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">
+                                <i class="bi bi-person"></i> Full Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="fullName" name="fullName" required maxlength="50" placeholder="Enter full name">
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" required maxlength="50" placeholder="Enter email address">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock"></i> Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="12" maxlength="100" placeholder="Enter password">
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div id="passwordStrength" class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <small id="passwordStrengthText" class="text-muted">Password Strength: <span id="strengthLabel">None</span></small>
+                            <div class="mt-2">
+                                <small class="d-block text-muted"><i class="bi bi-check-circle" id="checkLength"></i> At least 12 characters</small>
+                                <small class="d-block text-muted"><i class="bi bi-check-circle" id="checkUppercase"></i> 1 uppercase letter (A-Z)</small>
+                                <small class="d-block text-muted"><i class="bi bi-check-circle" id="checkLowercase"></i> 1 lowercase letter (a-z)</small>
+                                <small class="d-block text-muted"><i class="bi bi-check-circle" id="checkNumber"></i> 1 number (0-9)</small>
+                                <small class="d-block text-muted"><i class="bi bi-check-circle" id="checkSpecial"></i> 1 special character (!@@#$%^&*)</small>
+                            </div>
+                            <div id="passwordError" class="invalid-feedback d-block" style="display: none !important;"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">
+                                <i class="bi bi-lock-fill"></i> Confirm Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" id="confirmPassword" required minlength="12" maxlength="100" placeholder="Confirm password">
+                            <div class="invalid-feedback">Passwords do not match!</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="roleId" class="form-label">
+                                <i class="bi bi-shield-check"></i> Role <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="roleId" name="roleId" required>
+                                <option value="">-- Select Role --</option>
+                                @if (ViewBag.Roles != null)
+                                {
+                                    foreach (var role in ViewBag.Roles)
+                                    {
+                                        if (role.role_name == "Admin" || role.role_name == "Super Admin")
+                                        {
+                                            <option value="@role.role_id">@role.role_name</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); border: none;">
+                            <i class="bi bi-check-circle"></i> Create Admin
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password strength validation
+        function validatePasswordStrength(password) {
+            const requirements = {
+                length: password.length >= 12,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[!@@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+            };
+            
+            return requirements;
+        }
+
+        function updatePasswordStrength() {
+            const password = document.getElementById('password').value;
+            const requirements = validatePasswordStrength(password);
+            const progressBar = document.getElementById('passwordStrength');
+            const strengthLabel = document.getElementById('strengthLabel');
+            
+            // Update checkmarks
+            document.getElementById('checkLength').style.color = requirements.length ? '#28a745' : '#6c757d';
+            document.getElementById('checkUppercase').style.color = requirements.uppercase ? '#28a745' : '#6c757d';
+            document.getElementById('checkLowercase').style.color = requirements.lowercase ? '#28a745' : '#6c757d';
+            document.getElementById('checkNumber').style.color = requirements.number ? '#28a745' : '#6c757d';
+            document.getElementById('checkSpecial').style.color = requirements.special ? '#28a745' : '#6c757d';
+            
+            // Calculate strength
+            const passed = Object.values(requirements).filter(Boolean).length;
+            const percentage = (passed / 5) * 100;
+            
+            progressBar.style.width = percentage + '%';
+            progressBar.setAttribute('aria-valuenow', percentage);
+            
+            // Update color and label
+            if (percentage === 0) {
+                progressBar.className = 'progress-bar bg-secondary';
+                strengthLabel.textContent = 'None';
+                strengthLabel.style.color = '#6c757d';
+            } else if (percentage <= 40) {
+                progressBar.className = 'progress-bar bg-danger';
+                strengthLabel.textContent = 'Weak';
+                strengthLabel.style.color = '#dc3545';
+            } else if (percentage <= 60) {
+                progressBar.className = 'progress-bar bg-warning';
+                strengthLabel.textContent = 'Fair';
+                strengthLabel.style.color = '#ffc107';
+            } else if (percentage < 100) {
+                progressBar.className = 'progress-bar bg-info';
+                strengthLabel.textContent = 'Good';
+                strengthLabel.style.color = '#17a2b8';
+            } else {
+                progressBar.className = 'progress-bar bg-success';
+                strengthLabel.textContent = 'Strong';
+                strengthLabel.style.color = '#28a745';
+            }
+            
+            return passed === 5;
+        }
+
+        // Real-time password strength check
+        document.getElementById('password').addEventListener('input', function() {
+            updatePasswordStrength();
+            document.getElementById('passwordError').style.display = 'none';
+            this.classList.remove('is-invalid');
+        });
+
+        // Form submission validation
+        document.getElementById('addAdminForm').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const passwordError = document.getElementById('passwordError');
+            
+            // Validate password strength
+            const isStrong = updatePasswordStrength();
+            if (!isStrong) {
+                e.preventDefault();
+                passwordInput.classList.add('is-invalid');
+                passwordError.textContent = 'Password must meet all requirements above.';
+                passwordError.style.display = 'block';
+                passwordInput.focus();
+                return false;
+            }
+            
+            // Validate password match
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                confirmPasswordInput.classList.add('is-invalid');
+                confirmPasswordInput.focus();
+                return false;
+            } else {
+                confirmPasswordInput.classList.remove('is-invalid');
+            }
+        });
+
+        // Remove invalid class when typing
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+
+        // Clear form when modal is closed
+        document.getElementById('addAdminModal').addEventListener('hidden.bs.modal', function() {
+            document.getElementById('addAdminForm').reset();
+            document.getElementById('confirmPassword').classList.remove('is-invalid');
+            document.getElementById('password').classList.remove('is-invalid');
+            document.getElementById('passwordError').style.display = 'none';
+            
+            // Reset strength indicator
+            const progressBar = document.getElementById('passwordStrength');
+            progressBar.style.width = '0%';
+            progressBar.className = 'progress-bar';
+            document.getElementById('strengthLabel').textContent = 'None';
+            document.getElementById('strengthLabel').style.color = '#6c757d';
+            
+            // Reset checkmarks
+            ['checkLength', 'checkUppercase', 'checkLowercase', 'checkNumber', 'checkSpecial'].forEach(id => {
+                document.getElementById(id).style.color = '#6c757d';
+            });
+        });
+    </script>
+
+    <!-- View User Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white;">
+                    <h5 class="modal-title" id="viewModalLabel">
+                        <i class="bi bi-person-circle"></i> User Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+                    <div class="knowledge-details">
+                        <div class="detail-section">
+                            <h6 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-info-circle"></i> Basic Information</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Full Name:</label>
+                                    <p id="view_full_name" style="font-size: 16px; font-weight: 600; margin: 0;"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Email:</label>
+                                    <p id="view_email" style="margin: 0; color: #ff9a00;"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Role:</label>
+                                    <p id="view_role" style="margin: 0;"></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Status:</label>
+                                    <span id="view_status" class="status-badge"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section" style="margin-top: 25px;">
+                            <h6 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-graph-up"></i> Statistics</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); padding: 15px; border-radius: 8px; color: white;">
+                                        <div style="font-size: 12px; opacity: 0.9;">Knowledge Items</div>
+                                        <div id="view_knowledge_count" style="font-size: 24px; font-weight: 700; margin-top: 5px;">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); padding: 15px; border-radius: 8px; color: white;">
+                                        <div style="font-size: 12px; opacity: 0.9;">Joined Date</div>
+                                        <div id="view_created_at" style="font-size: 14px; font-weight: 600; margin-top: 5px;"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div id="view_subscription_card" style="background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%); padding: 15px; border-radius: 8px; color: white;">
+                                        <div style="font-size: 12px; opacity: 0.9;">Subscription</div>
+                                        <div id="view_subscription" style="font-size: 14px; font-weight: 600; margin-top: 5px;">Active</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white;">
+                    <h5 class="modal-title" id="editModalLabel">
+                        <i class="bi bi-pencil-square"></i> Edit User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+                    <form id="editUserForm" onsubmit="handleEditUser(event)">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="edit_user_id" name="user_id">
+
+                        <div class="mb-3">
+                            <label for="edit_full_name" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                                <i class="bi bi-person"></i> Full Name <span style="color: red;">*</span>
+                            </label>
+                            <input type="text" id="edit_full_name" name="full_name" required class="form-control" placeholder="Enter full name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit_email" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                                <i class="bi bi-envelope"></i> Email <span style="color: red;">*</span>
+                            </label>
+                            <input type="email" id="edit_email" name="email" required class="form-control" placeholder="Enter email address">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit_role_id" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                                <i class="bi bi-shield"></i> Role <span style="color: red;">*</span>
+                            </label>
+                            <select id="edit_role_id" name="role_id" required class="form-select">
+                                <option value="">Select Role</option>
+                                @if (ViewBag.Roles != null)
+                                {
+                                    foreach (var role in ViewBag.Roles)
+                                    {
+                                        <option value="@role.role_id">@role.role_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit_status" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                                <i class="bi bi-toggle-on"></i> Status <span style="color: red;">*</span>
+                            </label>
+                            <select id="edit_status" name="status" required class="form-select">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="modal-footer" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-info" onclick="openPasswordModal()" style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); color: white; border: none;">
+                                <i class="bi bi-key"></i> Change Password
+                            </button>
+                            <button type="submit" id="editSubmitBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); border: none;">
+                                <i class="bi bi-check-circle"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); color: white;">
+                    <h5 class="modal-title" id="passwordModalLabel">
+                        <i class="bi bi-key"></i> Change Password
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="padding: 30px;">
+                    <p style="margin-bottom: 20px; color: #666;">Changing password for: <strong id="password_user_name" style="color: #ff9a00;"></strong></p>
+                    
+                    <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="password_user_id" name="user_id">
+
+                        <div class="mb-3">
+                            <label for="new_password" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                                <i class="bi bi-lock"></i> New Password <span style="color: red;">*</span>
+                            </label>
+                            <input type="password" id="new_password" name="new_password" required class="form-control" oninput="checkPasswordStrength()" placeholder="Enter new password (min 12 characters)">
+                        </div>
+
+                        <div class="password-strength" style="margin-bottom: 20px;">
+                            <div class="strength-bar" style="height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 10px; overflow: hidden;">
+                                <div id="strength-fill" style="height: 100%; width: 0%; background: #dc3545; transition: all 0.3s;"></div>
+                            </div>
+                            <p style="font-size: 13px; font-weight: 600; color: #666; margin-bottom: 15px;">Password strength: <span id="strength-label">Weak</span></p>
+                            
+                            <div class="password-requirements" style="font-size: 13px;">
+                                <p style="margin-bottom: 8px; font-weight: 600; color: #333;">Password must contain:</p>
+                                <ul style="list-style: none; padding: 0; margin: 0;">
+                                    <li id="req-length" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                        <i class="bi bi-x-circle"></i> At least 12 characters
+                                    </li>
+                                    <li id="req-uppercase" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                        <i class="bi bi-x-circle"></i> One uppercase letter
+                                    </li>
+                                    <li id="req-lowercase" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                        <i class="bi bi-x-circle"></i> One lowercase letter
+                                    </li>
+                                    <li id="req-number" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                        <i class="bi bi-x-circle"></i> One number
+                                    </li>
+                                    <li id="req-special" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                        <i class="bi bi-x-circle"></i> One special character
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" id="passwordSubmitBtn" class="btn btn-primary" disabled style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); border: none;">
+                                <i class="bi bi-check-circle"></i> Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // View Modal Functions
+        async function openViewModal(userId) {
+            try {
+                const response = await fetch(`@Url.Action("GetUserDetails", "SuperAdmin")?id=${userId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    
+                    // Populate view modal
+                    document.getElementById('view_full_name').textContent = data.full_name || 'N/A';
+                    document.getElementById('view_email').textContent = data.email || 'N/A';
+                    document.getElementById('view_role').textContent = data.role_name || 'No Role';
+                    document.getElementById('view_knowledge_count').textContent = data.knowledge_count || '0';
+                    document.getElementById('view_created_at').textContent = data.created_at || 'N/A';
+
+                    // Set status badge
+                    const statusBadge = document.getElementById('view_status');
+                    statusBadge.textContent = data.status || 'Active';
+                    statusBadge.className = 'status-badge ';
+                    if (data.status === 'Active') {
+                        statusBadge.className += 'status-active';
+                    } else {
+                        statusBadge.className += 'status-inactive';
+                    }
+
+                    // Set subscription info
+                    const subscriptionCard = document.getElementById('view_subscription_card');
+                    const subscriptionText = document.getElementById('view_subscription');
+                    if (data.has_subscription) {
+                        subscriptionCard.style.background = 'linear-gradient(135deg, #4caf50 0%, #66bb6a 100%)';
+                        subscriptionText.textContent = 'Active';
+                    } else {
+                        subscriptionCard.style.background = 'linear-gradient(135deg, #9e9e9e 0%, #757575 100%)';
+                        subscriptionText.textContent = 'None';
+                    }
+
+                    // Show modal
+                    new bootstrap.Modal(document.getElementById('viewModal')).show();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading user details');
+            }
+        }
+
+        // Edit Modal Functions
+        let currentUserId = null;
+        let currentUserName = '';
+
+        async function openEditModal(userId) {
+            try {
+                const response = await fetch(`@Url.Action("GetUserDetails", "SuperAdmin")?id=${userId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    currentUserId = data.user_id;
+                    currentUserName = data.full_name;
+                    
+                    // Populate edit form
+                    document.getElementById('edit_user_id').value = data.user_id;
+                    document.getElementById('edit_full_name').value = data.full_name || '';
+                    document.getElementById('edit_email').value = data.email || '';
+                    document.getElementById('edit_role_id').value = data.role_id || '';
+                    document.getElementById('edit_status').value = data.status || 'Active';
+
+                    // Show modal
+                    new bootstrap.Modal(document.getElementById('editModal')).show();
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading user details');
+            }
+        }
+
+        async function handleEditUser(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('editSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch('@Url.Action("UpdateUser", "SuperAdmin")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while updating user');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+            }
+        }
+
+        // Password Modal Functions
+        function openPasswordModal() {
+            if (!currentUserId) {
+                alert('Please select a user first');
+                return;
+            }
+            
+            // Hide edit modal
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+            
+            document.getElementById('password_user_id').value = currentUserId;
+            document.getElementById('password_user_name').textContent = currentUserName;
+            document.getElementById('new_password').value = '';
+            
+            // Reset password strength indicator
+            document.getElementById('strength-fill').style.width = '0%';
+            document.getElementById('strength-label').textContent = 'Weak';
+            document.getElementById('passwordSubmitBtn').disabled = true;
+            
+            // Reset requirement indicators
+            const requirements = ['req-length', 'req-uppercase', 'req-lowercase', 'req-number', 'req-special'];
+            requirements.forEach(id => {
+                const elem = document.getElementById(id);
+                elem.style.color = '#999';
+                elem.innerHTML = elem.innerHTML.replace('bi-check-circle-fill', 'bi-x-circle');
+            });
+            
+            // Show password modal
+            new bootstrap.Modal(document.getElementById('passwordModal')).show();
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('new_password').value;
+            
+            // Check requirements
+            const hasLength = password.length >= 12;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSpecial = /[^A-Za-z0-9]/.test(password);
+            
+            // Update requirement indicators
+            updateRequirement('req-length', hasLength);
+            updateRequirement('req-uppercase', hasUppercase);
+            updateRequirement('req-lowercase', hasLowercase);
+            updateRequirement('req-number', hasNumber);
+            updateRequirement('req-special', hasSpecial);
+            
+            // Calculate strength
+            let strength = 0;
+            if (hasLength) strength += 20;
+            if (hasUppercase) strength += 20;
+            if (hasLowercase) strength += 20;
+            if (hasNumber) strength += 20;
+            if (hasSpecial) strength += 20;
+            
+            // Update strength bar
+            const strengthFill = document.getElementById('strength-fill');
+            const strengthLabel = document.getElementById('strength-label');
+            
+            strengthFill.style.width = strength + '%';
+            
+            if (strength === 0) {
+                strengthFill.style.background = '#dc3545';
+                strengthLabel.textContent = 'Weak';
+                strengthLabel.style.color = '#dc3545';
+            } else if (strength <= 40) {
+                strengthFill.style.background = '#dc3545';
+                strengthLabel.textContent = 'Weak';
+                strengthLabel.style.color = '#dc3545';
+            } else if (strength <= 60) {
+                strengthFill.style.background = '#ffc107';
+                strengthLabel.textContent = 'Fair';
+                strengthLabel.style.color = '#ffc107';
+            } else if (strength < 100) {
+                strengthFill.style.background = '#17a2b8';
+                strengthLabel.textContent = 'Good';
+                strengthLabel.style.color = '#17a2b8';
+            } else {
+                strengthFill.style.background = '#28a745';
+                strengthLabel.textContent = 'Strong';
+                strengthLabel.style.color = '#28a745';
+            }
+            
+            // Enable submit button only if all requirements met
+            document.getElementById('passwordSubmitBtn').disabled = strength < 100;
+            
+            return strength === 100;
+        }
+
+        function updateRequirement(id, isValid) {
+            const elem = document.getElementById(id);
+            if (isValid) {
+                elem.style.color = '#28a745';
+                elem.innerHTML = elem.innerHTML.replace('bi-x-circle', 'bi-check-circle-fill');
+            } else {
+                elem.style.color = '#999';
+                elem.innerHTML = elem.innerHTML.replace('bi-check-circle-fill', 'bi-x-circle');
+            }
+        }
+
+        async function handleChangePassword(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('passwordSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Changing...';
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch('@Url.Action("ChangeUserPassword", "SuperAdmin")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    bootstrap.Modal.getInstance(document.getElementById('passwordModal')).hide();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Change Password';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while changing password');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Change Password';
+            }
+        }
+    </script>
+}

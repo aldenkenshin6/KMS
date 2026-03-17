@@ -1,0 +1,449 @@
+@model KMS_Project.Models.Knowledge_Item
+
+@using System.IO
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-crud.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Dashboard", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <a href="@Url.Action("Course", "Student")" class="back-link">
+                    <span>← Back to List</span>
+                </a>
+                <h1>Study Material Details</h1>
+                <p class="header-subtitle">View complete resource information</p>
+            </div>
+            <div class="header-right">
+                <a href="@Url.Action("Edit", "Student", new { id = Model.knowledge_id })" class="btn btn-primary">
+                    <span class="btn-icon"><i class="bi bi-pencil-fill"></i></span>
+                    Edit Resource
+                </a>
+            </div>
+        </header>
+
+        <!-- Details Section -->
+        <section class="details-section">
+            <div class="details-container">
+                
+                <!-- Main Info Card -->
+                <div class="details-card main-info">
+                    <div class="details-header">
+                        <div class="resource-icon-large"><i class="bi bi-file-earmark-text"></i></div>
+                        <div class="resource-title-section">
+                            <h2>@Model.title</h2>
+                            <div class="resource-meta">
+                                <span class="badge badge-primary">@(Model.Category?.category_name ?? "Unknown")</span>
+                                @if (Model.status == "Active")
+                                {
+                                    <span class="badge badge-success">@Model.status</span>
+                                }
+                                else if (Model.status == "Draft")
+                                {
+                                    <span class="badge badge-warning">@Model.status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">@Model.status</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="details-body">
+                        <div class="detail-row">
+                            <span class="detail-label">Description</span>
+                            <p class="detail-value">@(Model.description ?? "No description available.")</p>
+                        </div>
+
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-icon"><i class="bi bi-file-earmark"></i></span>
+                                <div>
+                                    <span class="detail-label">Content Type</span>
+                                    <span class="detail-value">@(Model.content_type ?? "N/A")</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon"><i class="bi bi-calendar"></i></span>
+                                <div>
+                                    <span class="detail-label">Created Date</span>
+                                    <span class="detail-value">@Model.created_at.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon"><i class="bi bi-person"></i></span>
+                                <div>
+                                    <span class="detail-label">Created By</span>
+                                    <span class="detail-value">@(Model.Users?.full_name ?? "Unknown")</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="detail-icon"><i class="bi bi-check-circle"></i></span>
+                                <div>
+                                    <span class="detail-label">Status</span>
+                                    <span class="detail-value">@(Model.status ?? "N/A")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Resource File Preview Card -->
+                <div class="details-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 class="card-subtitle" style="margin: 0;">Resource File Preview</h3>
+                        @if (!string.IsNullOrEmpty(Model.file_path))
+                        {
+                            <div class="resource-link" style="margin: 0;">
+                                <span class="link-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+                                <span class="link-text">@System.IO.Path.GetFileName(Model.file_path)</span>
+                            </div>
+                        }
+                    </div>
+                    
+                    <div class="resource-link-section">
+                        @if (!string.IsNullOrEmpty(Model.file_path))
+                        {
+                            var extension = System.IO.Path.GetExtension(Model.file_path).ToLower();
+                            var isPdf = extension == ".pdf";
+                            var isImage = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp" }.Contains(extension);
+                            var isVideo = new[] { ".mp4", ".webm", ".ogg", ".avi", ".mov", ".wmv" }.Contains(extension);
+                            
+                            <!-- Automatic File Viewer -->
+                            <div class="file-viewer protected-content" style="margin-bottom: 15px; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background: #f8f9fa;">
+                                @if (isPdf)
+                                {
+                                    <!-- PDF.js Viewer Container -->
+                                    <div id="pdf-viewer-container" style="position: relative; background: #525659;">
+                                        <div id="pdf-controls" style="background: #323639; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 15px; border-bottom: 1px solid #666;">
+                                            <button id="prev-page" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                <i class="bi bi-chevron-left"></i> Previous
+                                            </button>
+                                            <span id="page-info" style="color: white; font-size: 14px; min-width: 120px; text-align: center;">
+                                                Page <span id="page-num">1</span> / <span id="page-count">1</span>
+                                            </span>
+                                            <button id="next-page" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                Next <i class="bi bi-chevron-right"></i>
+                                            </button>
+                                            <div style="margin-left: 20px; display: flex; align-items: center; gap: 10px;">
+                                                <button id="zoom-out" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                    <i class="bi bi-zoom-out"></i>
+                                                </button>
+                                                <span id="zoom-level" style="color: white; font-size: 14px; min-width: 50px; text-align: center;">100%</span>
+                                                <button id="zoom-in" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                    <i class="bi bi-zoom-in"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div id="pdf-canvas-wrapper" style="overflow: auto; height: 600px; display: flex; justify-content: center; align-items: flex-start; padding: 20px;">
+                                            <canvas id="pdf-canvas" style="box-shadow: 0 2px 8px rgba(0,0,0,0.3); background: white;"></canvas>
+                                        </div>
+                                        <div id="pdf-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 18px; display: none;">
+                                            <i class="bi bi-hourglass-split" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
+                                            Loading PDF...
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="pdf-url" value="@Model.file_path" />
+                                }
+                                else if (isImage)
+                                {
+                                    <div style="text-align: center; padding: 20px; background: #f8f9fa;">
+                                        <img src="@Model.file_path" alt="@Model.title" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+                                    </div>
+                                }
+                                else if (isVideo)
+                                {
+                                    <video controls style="width: 100%; max-height: 600px; background: #000;">
+                                        <source src="@Model.file_path" type="video/@extension.TrimStart('.')">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                }
+                                else
+                                {
+                                    <div style="text-align: center; padding: 40px; background: #f8f9fa;">
+                                        <i class="bi bi-file-earmark-text" style="font-size: 64px; color: #ccc; margin-bottom: 15px; display: block;"></i>
+                                        <p style="color: #666; margin-bottom: 10px;"><strong>@System.IO.Path.GetFileName(Model.file_path)</strong></p>
+                                        <p style="color: #999; font-size: 14px;">Preview not available for this file type. Please download to view.</p>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <!-- Download Button -->
+                            <div style="display: flex; gap: 10px;">
+                                <a href="@Model.file_path" download="@System.IO.Path.GetFileName(Model.file_path)" class="btn btn-success" style="flex: 1; text-align: center;">
+                                    <span class="btn-icon"><i class="bi bi-download"></i></span>
+                                    Download File
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 8px;">
+                                <i class="bi bi-inbox" style="font-size: 64px; color: #ddd; display: block; margin-bottom: 16px;"></i>
+                                <h4 style="color: #999; font-weight: 500; margin-bottom: 8px;">No file attached</h4>
+                                <p style="color: #bbb; margin: 0;">This resource doesn't have any files uploaded yet.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+
+
+
+
+                <!-- Action Buttons -->
+                <div class="details-actions">
+                    <a href="@Url.Action("Course", "Student")" class="btn btn-secondary">Back to List</a>
+                    <a href="@Url.Action("Edit", "Student", new { id = 1 })" class="btn btn-primary">
+                        <span class="btn-icon"><i class="bi bi-pencil-fill"></i></span>
+                        Edit Resource
+                    </a>
+                    <button class="btn btn-danger" onclick="openDeleteModal(1, 'Web Development Fundamentals')">
+                        <span class="btn-icon"><i class="bi bi-trash-fill"></i></span>
+                        Delete Resource
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Confirm Delete</h2>
+            <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // PDF Viewer Implementation
+        let pdfDoc = null;
+        let pageNum = 1;
+        let pageRendering = false;
+        let pageNumPending = null;
+        let scale = 1.5;
+        const canvas = document.getElementById('pdf-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+
+        if (document.getElementById('pdf-url')) {
+            const pdfUrl = document.getElementById('pdf-url').value;
+            
+            console.log('Attempting to load PDF from:', pdfUrl);
+            
+            // Load PDF
+            document.getElementById('pdf-loading').style.display = 'block';
+            document.getElementById('pdf-loading').innerHTML = '<i class="bi bi-hourglass-split" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>Loading PDF...';
+            
+            // Configure loading task with CORS mode
+            const loadingTask = pdfjsLib.getDocument({
+                url: pdfUrl,
+                withCredentials: false
+            });
+            
+            loadingTask.promise.then(function(pdfDoc_) {
+                pdfDoc = pdfDoc_;
+                document.getElementById('page-count').textContent = pdfDoc.numPages;
+                document.getElementById('pdf-loading').style.display = 'none';
+                
+                // Initial/first page rendering
+                renderPage(pageNum);
+            }).catch(function(error) {
+                console.error('Error loading PDF:', error);
+                console.error('PDF URL attempted:', pdfUrl);
+                
+                // Better error display with diagnostics and fallback
+                document.getElementById('pdf-loading').innerHTML = 
+                    '<div style="text-align: center; color: white; padding: 40px;">' +
+                    '<i class="bi bi-exclamation-triangle" style="font-size: 48px; color: #ff6b6b; margin-bottom: 20px; display: block;"></i>' +
+                    '<h3 style="margin-bottom: 15px;">Unable to Display PDF</h3>' +
+                    '<p style="margin-bottom: 20px; font-size: 14px; opacity: 0.9;">The PDF viewer encountered an error loading this file.</p>' +
+                    '<div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px;">' +
+                    '<strong>Attempted Path:</strong><br/>' + pdfUrl + '</div>' +
+                    '<p style="font-size: 14px; margin-bottom: 20px;">Please try downloading the file instead:</p>' +
+                    '<a href="' + pdfUrl + '" download style="display: inline-block; background: #ff9a00; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500;">' +
+                    '<i class="bi bi-download"></i> Download PDF' +
+                    '</a>' +
+                    '</div>';
+                document.getElementById('pdf-loading').style.display = 'block';
+            });
+
+            function renderPage(num) {
+                pageRendering = true;
+                
+                pdfDoc.getPage(num).then(function(page) {
+                    const viewport = page.getViewport({scale: scale});
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    const renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    
+                    const renderTask = page.render(renderContext);
+                    
+                    renderTask.promise.then(function() {
+                        pageRendering = false;
+                        if (pageNumPending !== null) {
+                            renderPage(pageNumPending);
+                            pageNumPending = null;
+                        }
+                    });
+                });
+                
+                document.getElementById('page-num').textContent = num;
+            }
+
+            function queueRenderPage(num) {
+                if (pageRendering) {
+                    pageNumPending = num;
+                } else {
+                    renderPage(num);
+                }
+            }
+
+            function onPrevPage() {
+                if (pageNum <= 1) {
+                    return;
+                }
+                pageNum--;
+                queueRenderPage(pageNum);
+            }
+
+            function onNextPage() {
+                if (pageNum >= pdfDoc.numPages) {
+                    return;
+                }
+                pageNum++;
+                queueRenderPage(pageNum);
+            }
+
+            function onZoomIn() {
+                scale += 0.25;
+                if (scale > 3) scale = 3;
+                document.getElementById('zoom-level').textContent = Math.round(scale * 100) + '%';
+                queueRenderPage(pageNum);
+            }
+
+            function onZoomOut() {
+                scale -= 0.25;
+                if (scale < 0.5) scale = 0.5;
+                document.getElementById('zoom-level').textContent = Math.round(scale * 100) + '%';
+                queueRenderPage(pageNum);
+            }
+
+            // Event listeners
+            document.getElementById('prev-page').addEventListener('click', onPrevPage);
+            document.getElementById('next-page').addEventListener('click', onNextPage);
+            document.getElementById('zoom-in').addEventListener('click', onZoomIn);
+            document.getElementById('zoom-out').addEventListener('click', onZoomOut);
+        }
+
+        // Delete Modal Functions
+        function openDeleteModal(id, name) {
+            document.getElementById('deleteModal').style.display = 'flex';
+            document.getElementById('deleteItemName').textContent = name;
+            document.getElementById('deleteModal').dataset.deleteId = id;
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function confirmDelete() {
+            const id = document.getElementById('deleteModal').dataset.deleteId;
+            console.log('Deleting item with id:', id);
+            closeDeleteModal();
+            // Redirect to list page
+            window.location.href = '@Url.Action("Course", "Student")';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('deleteModal');
+            if (event.target === modal) {
+                closeDeleteModal();
+            }
+        }
+    </script>
+}

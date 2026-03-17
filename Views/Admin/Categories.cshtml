@@ -1,0 +1,425 @@
+@model List<KMS_Project.Models.Category>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/admin-crud.css" />
+}
+
+<!-- Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1>Categories Management</h1>
+                <p class="header-subtitle">Organize and manage knowledge item categories</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    <span class="btn-icon"><i class="bi bi-plus-circle"></i></span>
+                    Add Category
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <section class="stats-overview">
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e3f2fd;"><i class="bi bi-folder-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Categories</span>
+                    <span class="stat-value">@ViewBag.TotalCategories</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e8f5e9;"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Active</span>
+                    <span class="stat-value">@ViewBag.ActiveCategories</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #fff3e0;"><i class="bi bi-archive-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Archived</span>
+                    <span class="stat-value">@ViewBag.ArchivedCategories</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <div class="search-box">
+                <span class="search-icon"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" placeholder="Search categories..." class="search-input" oninput="filterCategories()">
+            </div>
+            <div class="filter-controls">
+                <select class="filter-select" id="statusFilter" onchange="filterCategories()">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Archived">Archived</option>
+                </select>
+                <button class="btn-reset" onclick="resetFilters()">Reset</button>
+            </div>
+        </section>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Categories Table -->
+        <section class="table-section">
+            <div class="table-header">
+                <h2>Categories List</h2>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category Name</th>
+                            <th>Status</th>
+                            <th>Knowledge Items</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            var categoryUsage = ViewBag.CategoryUsage as Dictionary<int, int>;
+                            foreach (var category in Model)
+                            {
+                                var itemCount = categoryUsage?.ContainsKey(category.category_id) == true ? categoryUsage[category.category_id] : 0;
+                                var statusBadge = category.status == "Active" ? "badge-success" : "badge-secondary";
+
+                                <tr class="category-row" data-category-name="@category.category_name?.ToLower()" data-status="@category.status">
+                                    <td>@category.category_id</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="category-icon" style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-folder-fill" style="color: white; font-size: 18px;"></i>
+                                            </div>
+                                            <span style="font-weight: 600; color: #333;">@category.category_name</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusBadge">@category.status</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-info">@itemCount items</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-action btn-edit" onclick="openEditModal(@category.category_id, '@category.category_name')" title="Edit">
+                                                <i class="bi bi-pencil-fill"></i>
+                                            </button>
+                                            @if (category.status == "Active")
+                                            {
+                                                <button class="btn-action btn-archive" onclick="archiveCategory(@category.category_id)" title="Archive">
+                                                    <i class="bi bi-archive-fill"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn-action btn-restore" onclick="restoreCategory(@category.category_id)" title="Restore">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; color: #999;">
+                                    <i class="bi bi-inbox" style="font-size: 48px; display: block; margin-bottom: 16px;"></i>
+                                    No categories found
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Create Category Modal -->
+<div class="modal fade" id="createCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Create New Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createCategoryForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="createCategoryName">Category Name <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="createCategoryName" name="category_name" required placeholder="Enter category name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill"></i> Edit Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editCategoryForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editCategoryId" name="category_id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="editCategoryName">Category Name <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="editCategoryName" name="category_name" required placeholder="Enter category name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Open create modal
+        function openCreateModal() {
+            document.getElementById('createCategoryName').value = '';
+            const modal = new bootstrap.Modal(document.getElementById('createCategoryModal'));
+            modal.show();
+        }
+
+        // Open edit modal
+        function openEditModal(categoryId, categoryName) {
+            document.getElementById('editCategoryId').value = categoryId;
+            document.getElementById('editCategoryName').value = categoryName;
+            const modal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+            modal.show();
+        }
+
+        // Create category
+        document.getElementById('createCategoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('@Url.Action("CreateCategory", "Admin")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('⚠ ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while creating the category');
+            });
+        });
+
+        // Edit category
+        document.getElementById('editCategoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('@Url.Action("EditCategory", "Admin")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('⚠ ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating the category');
+            });
+        });
+
+        // Archive category
+        function archiveCategory(categoryId) {
+            if (!confirm('Are you sure you want to archive this category? It will not be available for new knowledge items.')) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('id', categoryId);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+            fetch('@Url.Action("ArchiveCategory", "Admin")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('⚠ ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while archiving the category');
+            });
+        }
+
+        // Restore category
+        function restoreCategory(categoryId) {
+            if (!confirm('Are you sure you want to restore this category?')) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('id', categoryId);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+            fetch('@Url.Action("RestoreCategory", "Admin")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('⚠ ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while restoring the category');
+            });
+        }
+
+        // Filter categories
+        function filterCategories() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('.category-row');
+
+            rows.forEach(row => {
+                const categoryName = row.getAttribute('data-category-name');
+                const status = row.getAttribute('data-status');
+
+                const matchesSearch = !searchTerm || categoryName.includes(searchTerm);
+                const matchesStatus = !statusFilter || status === statusFilter;
+
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            filterCategories();
+        }
+    </script>
+}

@@ -1,0 +1,456 @@
+@model IEnumerable<KMS_Project.Models.Role>
+@inject KMS_Project.Services.Sessions.Session session;
+
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        .super-admin-header {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #ff9a00 0%, #ff6b00 100%);
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .role-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .role-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .role-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff9a00;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .btn-add-role {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add-role:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 154, 0, 0.3);
+        }
+
+        .admin-label {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .btn-edit-role {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .btn-edit-role:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-delete-role {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn-delete-role:hover {
+            background-color: #da190b;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+}
+
+@{
+    string name = session.FullName ?? "";
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+<!-- Super Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Super Admin</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ManageUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Manage Users</span>
+            </a>
+            <a href="@Url.Action("ManageRoles", "SuperAdmin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-shield-check"></i></span>
+                <span class="nav-text">Roles & Permissions</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("SystemSettings", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-gear-fill"></i></span>
+                <span class="nav-text">System Settings</span>
+            </a>
+            <a href="@Url.Action("AuditLogs", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Audit Logs</span>
+            </a>
+            <a href="@Url.Action("DatabaseMaintenance", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-database-fill"></i></span>
+                <span class="nav-text">Database</span>
+            </a>
+            <a href="@Url.Action("SystemAnalytics", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="@Url.Action("ArchivedUsers", "SuperAdmin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Admins</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width: 100%;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="super-admin-header" data-aos="fade-down">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-shield-check"></i>
+                        Roles & Permissions
+                    </h1>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9;">Manage user roles and access levels</p>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar" style="width: 60px; height: 60px; font-size: 24px; background: rgba(255,255,255,0.2);">@initials</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Header Section with Stats -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div>
+                <h5 class="text-muted">
+                    <i class="bi bi-diagram-3"></i> Total Roles: <strong style="color: #ff9a00;">@Model.Count()</strong>
+                </h5>
+            </div>
+            <div>
+                <button class="btn btn-add-role" data-bs-toggle="modal" data-bs-target="#addRoleModal">
+                    <i class="bi bi-plus-circle"></i> Add New Role
+                </button>
+            </div>
+        </div>
+
+        <!-- Roles Grid -->
+        @if (Model.Any())
+        {
+            <div class="role-grid">
+                @foreach (var roleStat in ViewBag.RoleStats)
+                {
+                    var role = roleStat.Role;
+                    var userCount = roleStat.UserCount;
+
+                    <div class="role-card" data-aos="fade-up">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="role-icon">
+                                @if (role.role_name == "Super Admin")
+                                {
+                                    <i class="bi bi-shield-shaded"></i>
+                                }
+                                else if (role.role_name == "Admin")
+                                {
+                                    <i class="bi bi-shield-fill"></i>
+                                }
+                                else if (role.role_name == "Content Manager")
+                                {
+                                    <i class="bi bi-file-earmark-text"></i>
+                                }
+                                else if (role.role_name == "Student")
+                                {
+                                    <i class="bi bi-person-fill"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-person-badge"></i>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="role-name">@role.role_name</div>
+                        
+                        <p class="text-muted mb-0">
+                            @if (role.role_name == "Super Admin")
+                            {
+                                @:Full system control with all privileges
+                            }
+                            else if (role.role_name == "Admin")
+                            {
+                                @:Administrative access to manage resources
+                            }
+                            else if (role.role_name == "Content Manager")
+                            {
+                                @:Create and manage knowledge content
+                            }
+                            else if (role.role_name == "Student")
+                            {
+                                @:Access to learning materials and resources
+                            }
+                            else
+                            {
+                                @:Custom role with specific permissions
+                            }
+                        </p>
+
+                        <div class="role-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Total Users</div>
+                                <div class="stat-value">@userCount</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Status</div>
+                                <div class="stat-value" style="font-size: 14px; color: #4CAF50; margin-top: 5px;">
+                                    <i class="bi bi-check-circle-fill"></i> Active
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3" style="display: flex; gap: 10px;">
+                            <button class="btn btn-edit-role" data-bs-toggle="modal" data-bs-target="#editRoleModal" 
+                                    data-role-id="@role.role_id" data-role-name="@role.role_name">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            @if (role.role_name != "Super Admin" && role.role_name != "Admin" && role.role_name != "Student")
+                            {
+                                <form method="post" asp-action="DeleteRole" style="display: inline;" 
+                                      onsubmit="return confirm('Are you sure you want to delete the @role.role_name role? This action cannot be undone.');">
+                                    <input type="hidden" name="roleId" value="@role.role_id" />
+                                    <button type="submit" class="btn btn-delete-role">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-shield-x" style="font-size: 60px; color: #ccc;"></i>
+                <h5 class="text-muted mt-3">No roles found</h5>
+                <p class="text-muted">Create your first role to get started.</p>
+            </div>
+        }
+    </main>
+</div>
+
+<!-- Add Role Modal -->
+<div class="modal fade" id="addRoleModal" tabindex="-1" aria-labelledby="addRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white;">
+                <h5 class="modal-title" id="addRoleModalLabel">
+                    <i class="bi bi-plus-circle"></i> Add New Role
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" asp-action="AddRole">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="roleName" class="form-label fw-bold">Role Name</label>
+                        <input type="text" class="form-control" id="roleName" name="roleName" required 
+                               placeholder="Enter role name (e.g., Moderator, Editor)">
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Role names should be descriptive and unique.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-add-role">
+                        <i class="bi bi-check-circle"></i> Create Role
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Role Modal -->
+<div class="modal fade" id="editRoleModal" tabindex="-1" aria-labelledby="editRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white;">
+                <h5 class="modal-title" id="editRoleModalLabel">
+                    <i class="bi bi-pencil"></i> Edit Role
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" asp-action="EditRole">
+                <div class="modal-body">
+                    <input type="hidden" id="editRoleId" name="roleId" />
+                    <div class="mb-3">
+                        <label for="editRoleName" class="form-label fw-bold">Role Name</label>
+                        <input type="text" class="form-control" id="editRoleName" name="roleName" required>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Changing role names may affect existing users.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-add-role">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Populate Edit Modal with role data
+        var editRoleModal = document.getElementById('editRoleModal');
+        editRoleModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var roleId = button.getAttribute('data-role-id');
+            var roleName = button.getAttribute('data-role-name');
+            
+            var modalRoleId = editRoleModal.querySelector('#editRoleId');
+            var modalRoleName = editRoleModal.querySelector('#editRoleName');
+            
+            modalRoleId.value = roleId;
+            modalRoleName.value = roleName;
+        });
+    </script>
+}

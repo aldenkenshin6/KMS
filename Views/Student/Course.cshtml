@@ -1,0 +1,404 @@
+@model IEnumerable<KMS_Project.Models.Knowledge_Item>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-crud.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1>My Study Materials</h1>
+                <p class="header-subtitle">Manage your learning resources and study guides</p>
+            </div>
+            <div class="header-right">
+                <a href="@Url.Action("Create", "Student")" class="btn btn-primary">
+                    <span class="btn-icon"><i class="bi bi-plus-lg"></i></span>
+                    Add New Resource
+                </a>
+            </div>
+        </header>
+
+        <!-- Search and Filter Bar -->
+        <section class="filter-section">
+            <div class="search-box">
+                <span class="search-icon"><i class="bi bi-search"></i></span>
+                <input type="text" placeholder="Search resources..." class="search-input">
+            </div>
+            <div class="filter-controls">
+                <select class="filter-select">
+                    <option>All Subjects</option>
+                    <option>Mathematics</option>
+                    <option>Science</option>
+                    <option>English</option>
+                    <option>Filipino</option>
+                    <option>History</option>
+                    <option>Social Studies</option>
+                    <option>Computer</option>
+                    <option>Arts</option>
+                </select>
+                <select class="filter-select">
+                    <option>All Status</option>
+                    <option>Active</option>
+                    <option>Archived</option>
+                    <option>Draft</option>
+                </select>
+                <button class="btn-filter">Apply Filters</button>
+            </div>
+        </section>
+
+        <!-- Resources Table -->
+        <section class="table-section">
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Content Type</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                        <tr>
+                            <td>
+                                <div class="resource-title">
+                                    <span class="resource-icon"><i class="bi bi-file-earmark-text"></i></span>
+                                    <span>@item.title</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-primary">@(item.Category?.category_name ?? "Unknown")</span></td>
+                            <td>@item.content_type</td>
+                            <td>
+                                @if (item.status == "Active")
+                                {
+                                    <span class="badge badge-success">@item.status</span>
+                                }
+                                else if (item.status == "Draft")
+                                {
+                                    <span class="badge badge-warning">@item.status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">@item.status</span>
+                                }
+                            </td>
+                            <td>@item.created_at.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="@Url.Action("Details", "Student", new { id = item.knowledge_id })" class="btn-action btn-view" title="View">
+                                        <span><i class="bi bi-eye-fill"></i></span>
+                                    </a>
+                                    <a href="@Url.Action("Edit", "Student", new { id = item.knowledge_id })" class="btn-action btn-edit" title="Edit">
+                                        <span><i class="bi bi-pencil-fill"></i></span>
+                                    </a>
+                                    <button class="btn-action btn-delete" title="Archive" onclick="openArchiveModal(@item.knowledge_id, '@item.title')">
+                                        <span><i class="bi bi-archive-fill"></i></span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                            }
+                        }
+                        else
+                        {
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px;">
+                                <div style="color: #999;">
+                                    <i class="bi bi-inbox" style="font-size: 48px; margin-bottom: 16px;"></i>
+                                    <p>No study materials found. Click "Add New Resource" to create one.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Showing <span id="startItem">0</span> to <span id="endItem">0</span> of <span id="totalItems">0</span> entries
+                </div>
+                <div class="pagination-controls">
+                    <div class="items-per-page">
+                        <label>Rows per page:</label>
+                        <select id="itemsPerPage">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div class="pagination">
+                        <button id="prevPage" title="Previous page">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <div id="pageNumbers"></div>
+                        <button id="nextPage" title="Next page">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Archive Confirmation Modal -->
+<div id="archiveModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Confirm Archive</h2>
+            <button class="modal-close" onclick="closeArchiveModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to archive <strong id="archiveItemName"></strong>?</p>
+            <p class="warning-text">⚠️ The item will be moved to archived status and hidden from your active list.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeArchiveModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmArchive()">Archive</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Pagination Variables
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let totalItems = 0;
+        let tableRows = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all table rows
+            const tbody = document.querySelector('.data-table tbody');
+            if (!tbody) return;
+            
+            tableRows = Array.from(tbody.querySelectorAll('tr'));
+            totalItems = tableRows.length;
+            
+            // Initialize pagination
+            document.getElementById('itemsPerPage').addEventListener('change', function() {
+                itemsPerPage = parseInt(this.value);
+                currentPage = 1;
+                updatePagination(true);
+            });
+            
+            document.getElementById('prevPage').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updatePagination(true);
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', function() {
+                const totalPages = Math.ceil(totalItems / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updatePagination(true);
+                }
+            });
+            
+            // Initial pagination setup
+            updatePagination(false);
+        });
+
+        function updatePagination(scrollToTop = false) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+            const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+            
+            // Update info text
+            document.getElementById('startItem').textContent = startItem;
+            document.getElementById('endItem').textContent = endItem;
+            document.getElementById('totalItems').textContent = totalItems;
+            
+            // Show/hide table rows
+            tableRows.forEach((row, index) => {
+                if (index >= startItem - 1 && index < endItem) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Update page buttons
+            document.getElementById('prevPage').disabled = currentPage === 1 || totalPages === 0;
+            document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Generate page numbers
+            generatePageNumbers(totalPages);
+            
+            // Scroll to top of table smoothly
+            if (scrollToTop) {
+                const tableContainer = document.querySelector('.table-section');
+                if (tableContainer) {
+                    tableContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function generatePageNumbers(totalPages) {
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            pageNumbersContainer.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            const maxVisiblePages = window.innerWidth < 576 ? 3 : 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            // Adjust start page if we're near the end
+            if (endPage - startPage < maxVisiblePages - 1) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            // First page button
+            if (startPage > 1) {
+                pageNumbersContainer.appendChild(createPageButton(1));
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.innerHTML = '&middot;&middot;&middot;';
+                    pageNumbersContainer.appendChild(ellipsis);
+                }
+            }
+            
+            // Page number buttons
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbersContainer.appendChild(createPageButton(i));
+            }
+            
+            // Last page button
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.innerHTML = '&middot;&middot;&middot;';
+                    pageNumbersContainer.appendChild(ellipsis);
+                }
+                pageNumbersContainer.appendChild(createPageButton(totalPages));
+            }
+        }
+
+        function createPageButton(pageNum) {
+            const button = document.createElement('button');
+            button.textContent = pageNum;
+            button.className = pageNum === currentPage ? 'active' : '';
+            button.title = `Go to page ${pageNum}`;
+            button.addEventListener('click', function() {
+                if (currentPage !== pageNum) {
+                    currentPage = pageNum;
+                    updatePagination(true);
+                }
+            });
+            return button;
+        }
+
+        // Archive Modal Functions
+        function openArchiveModal(id, name) {
+            document.getElementById('archiveModal').style.display = 'flex';
+            document.getElementById('archiveItemName').textContent = name;
+            document.getElementById('archiveModal').dataset.archiveId = id;
+        }
+
+        function closeArchiveModal() {
+            document.getElementById('archiveModal').style.display = 'none';
+        }
+
+        function confirmArchive() {
+            const id = document.getElementById('archiveModal').dataset.archiveId;
+            
+            // Create a form and submit it
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("Delete", "Student")';
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'id';
+            input.value = id;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('archiveModal');
+            if (event.target === modal) {
+                closeArchiveModal();
+            }
+        }
+    </script>
+}

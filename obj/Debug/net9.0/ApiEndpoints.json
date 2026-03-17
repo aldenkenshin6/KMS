@@ -1,0 +1,12 @@
+[
+  {
+    "ContainingType": "KMS_Project.Controllers.AltchaController",
+    "Method": "GetChallenge",
+    "RelativePath": "api/Altcha/challenge",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

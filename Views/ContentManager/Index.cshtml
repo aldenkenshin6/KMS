@@ -1,0 +1,357 @@
+@section Style {
+    <link rel="stylesheet" href="~/css/content-manager.css" />
+}
+
+<!-- Content Manager Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="manager-label">Content Manager</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "ContentManager")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ReviewQueue", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-clipboard-check-fill"></i></span>
+                <span class="nav-text">Review Queue</span>
+            </a>
+            <a href="@Url.Action("Course", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-collection-fill"></i></span>
+                <span class="nav-text">All Content</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Archived_Content", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Content</span>
+            </a>
+            <a href="@Url.Action("Archived_BestPractices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Best Practices</span>
+            </a>
+            <a href="@Url.Action("Archived_LessonsLearned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Analytics", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Content Manager Dashboard</h1>
+                <p class="header-subtitle">Manage and curate knowledge resources efficiently</p>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <span class="icon"><i class="bi bi-bell-fill"></i></span>
+                    <span class="badge">5</span>
+                </button>
+                <div class="user-profile">
+                    <span class="user-name">Content Manager</span>
+                    <div class="user-avatar">CM</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="800">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <span><i class="bi bi-clock-history"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Pending Reviews</h3>
+                        <p class="stat-number">@ViewBag.PendingReviews</p>
+                        <span class="stat-change urgent">@(ViewBag.PendingReviews > 0 ? "Needs attention" : "All clear")</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <span><i class="bi bi-check-circle-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Published Items</h3>
+                        <p class="stat-number">@ViewBag.PublishedItems</p>
+                        <span class="stat-change positive">Active content</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1200">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        <span><i class="bi bi-eye-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Views</h3>
+                        <p class="stat-number">@(ViewBag.TotalViews >= 1000 ? (ViewBag.TotalViews / 1000.0).ToString("0.0") + "K" : ViewBag.TotalViews.ToString())</p>
+                        <span class="stat-change positive">Downloads tracked</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1400">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
+                        <span><i class="bi bi-file-earmark-text-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Draft Items</h3>
+                        <p class="stat-number">@ViewBag.DraftItems</p>
+                        <span class="stat-change neutral">In progress</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="actions-grid">
+                <a href="@Url.Action("Course", "ContentManager")" class="action-card" data-aos="fade-up" data-aos-duration="800" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);"><i class="bi bi-plus-circle-fill"></i></div>
+                    <h3>Manage Knowledge Contents</h3>
+                    <p>Organize and manage your knowledge content</p>
+                </a>
+
+                <a href="@Url.Action("ReviewQueue", "ContentManager")" class="action-card" data-aos="fade-up" data-aos-duration="1000" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);"><i class="bi bi-eye-fill"></i></div>
+                    <h3>Review Submissions</h3>
+                    <p>@ViewBag.PendingReviews items waiting for your review</p>
+                </a>
+
+                <a href="@Url.Action("Categories", "ContentManager")" class="action-card" data-aos="fade-up" data-aos-duration="1200" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);"><i class="bi bi-folder-fill"></i></div>
+                    <h3>Manage Categories</h3>
+                    <p>Organize and update content categories</p>
+                </a>
+
+                <a href="@Url.Action("Analytics", "ContentManager")" class="action-card" data-aos="fade-up" data-aos-duration="1400" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);"><i class="bi bi-graph-up-arrow"></i></div>
+                    <h3>View Analytics</h3>
+                    <p>Track engagement and performance metrics</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Content Overview & Recent Activity -->
+        <div class="dashboard-grid">
+            <!-- Recent Activity -->
+            <section class="recent-activity">
+                <h2 class="section-title">Recent Activity</h2>
+                <div class="activity-list">
+                    @if (ViewBag.RecentActivities != null && ViewBag.RecentActivities.Count > 0)
+                    {
+                        @foreach (var activity in ViewBag.RecentActivities)
+                        {
+                            var iconClass = "approved";
+                            var iconHtml = "<i class='bi bi-check-circle-fill'></i>";
+                            
+                            if (activity.action.Contains("Submit") || activity.action.Contains("Created"))
+                            {
+                                iconClass = "pending";
+                                iconHtml = "<i class='bi bi-clock-history'></i>";
+                            }
+                            else if (activity.action.Contains("Update"))
+                            {
+                                iconClass = "updated";
+                                iconHtml = "<i class='bi bi-arrow-repeat'></i>";
+                            }
+                            else if (activity.action.Contains("Delete") || activity.action.Contains("Reject"))
+                            {
+                                iconClass = "rejected";
+                                iconHtml = "<i class='bi bi-x-circle-fill'></i>";
+                            }
+
+                            <div class="activity-item" data-aos="fade-right">
+                                <div class="activity-icon @iconClass">@Html.Raw(iconHtml)</div>
+                                <div class="activity-details">
+                                    @{
+                                        var actionParts = activity.action.Split(':');
+                                        var actionTitle = actionParts.Length > 0 ? actionParts[0] : "Activity";
+                                    }
+                                    <h4>@actionTitle</h4>
+                                    <p>@activity.action by @(activity.User?.full_name ?? "Unknown User")</p>
+                                    <span class="activity-time">@activity.log_date.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <p style="color: #999; text-align: center;">No recent activity</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Content Overview -->
+            <section class="content-overview">
+                <h2 class="section-title">Content Overview</h2>
+                <div class="overview-card" data-aos="fade-left" data-aos-duration="800">
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <span class="label-icon"><i class="bi bi-collection-fill"></i></span>
+                            <span>Total Content</span>
+                        </div>
+                        <div class="overview-value">@ViewBag.TotalContent</div>
+                    </div>
+                    <div class="overview-divider"></div>
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <span class="label-icon"><i class="bi bi-check-circle-fill"></i></span>
+                            <span>Published</span>
+                        </div>
+                        <div class="overview-value" style="color: #4CAF50;">@ViewBag.PublishedItems</div>
+                    </div>
+                    <div class="overview-divider"></div>
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <span class="label-icon"><i class="bi bi-file-earmark-text-fill"></i></span>
+                            <span>Drafts</span>
+                        </div>
+                        <div class="overview-value" style="color: #9C27B0;">@ViewBag.DraftItems</div>
+                    </div>
+                    <div class="overview-divider"></div>
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <span class="label-icon"><i class="bi bi-clock-history"></i></span>
+                            <span>Pending</span>
+                        </div>
+                        <div class="overview-value" style="color: #ff9a00;">@ViewBag.PendingReviews</div>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">Popular Categories</h3>
+                <div class="category-list">
+                    @if (ViewBag.TopCategories != null && ViewBag.TopCategories.Count > 0)
+                    {
+                        var maxCount = 1;
+                        foreach (var item in ViewBag.TopCategories)
+                        {
+                            if (item.ItemCount > maxCount)
+                            {
+                                maxCount = item.ItemCount;
+                            }
+                        }
+                        
+                        @foreach (var cat in ViewBag.TopCategories)
+                        {
+                            var percentage = maxCount > 0 ? (cat.ItemCount * 100 / maxCount) : 0;
+                            var iconClass = "bi-folder-fill";
+                            
+                            <div class="category-item" data-aos="fade-left">
+                                <div class="category-info">
+                                    <span class="category-name"><i class="bi @iconClass"></i> @cat.Category.category_name</span>
+                                    <span class="category-count">@cat.ItemCount items</span>
+                                </div>
+                                <div class="category-bar">
+                                    <div class="category-progress" style="width: @percentage%;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color: #999; text-align: center; padding: 20px;">No categories available</p>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <!-- Pending Reviews Section -->
+        <section class="pending-reviews-section">
+            <div class="section-header">
+                <h2 class="section-title">Items Awaiting Review</h2>
+                <a href="@Url.Action("ReviewQueue", "ContentManager")" class="view-all-btn" style="text-decoration: none;">View All</a>
+            </div>
+            <div class="reviews-grid">
+                @if (ViewBag.PendingReviewItems != null && ViewBag.PendingReviewItems.Count > 0)
+                {
+                    @foreach (var item in ViewBag.PendingReviewItems)
+                    {
+                        var initialsString = "UN";
+                        if (item.Users?.full_name != null)
+                        {
+                            var nameParts = item.Users.full_name.Split(' ');
+                            if (nameParts.Length > 1)
+                            {
+                                initialsString = string.Concat(nameParts[0][0], nameParts[1][0]);
+                            }
+                            else if (nameParts.Length > 0 && nameParts[0].Length > 0)
+                            {
+                                initialsString = string.Concat(nameParts[0][0], nameParts[0].Length > 1 ? nameParts[0][1] : ' ');
+                            }
+                        }
+                        
+                        var badgeClass = item.status == "Pending" ? "urgent" : "normal";
+                        var badgeText = item.status == "Pending" ? "High Priority" : "Normal";
+
+                        <div class="review-card" data-aos="fade-up">
+                            <div class="review-header">
+                                <div class="review-icon"><i class="bi bi-book-fill"></i></div>
+                                <span class="review-badge @badgeClass">@badgeText</span>
+                            </div>
+                            <h3 class="review-title">@item.title</h3>
+                            <p class="review-description">@(item.description ?? "No description provided")</p>
+                            <div class="review-meta">
+                                <div class="author-info">
+                                    <div class="author-avatar">@initialsString</div>
+                                    <span>@(item.Users?.full_name ?? "Unknown")</span>
+                                </div>
+                                <span class="submission-time">@item.created_at.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="review-actions">
+                                <form method="post" asp-action="Approve" asp-route-id="@item.knowledge_id" style="display: inline;">
+                                    <button type="submit" class="btn-approve"><i class="bi bi-check-lg"></i> Approve</button>
+                                </form>
+                                <a href="@Url.Action("Edit", "ContentManager", new { id = item.knowledge_id })" class="btn-revise"><i class="bi bi-pencil"></i> Edit</a>
+                                <a href="@Url.Action("Details", "ContentManager", new { id = item.knowledge_id })" class="btn-view">View Details</a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999;">
+                        <i class="bi bi-inbox" style="font-size: 48px; display: block; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <p>No items pending review</p>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div>

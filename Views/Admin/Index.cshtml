@@ -1,0 +1,335 @@
+@model KMS_Project.Models.Data_Binding.AdminDashboardViewModel
+@inject KMS_Project.Services.Sessions.Session session;
+@section Style {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+}
+@{
+    string name = session.FullName ?? "";
+
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+<!-- Admin Dashboard Container 09855327072 -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Dashboard Overview</h1>
+                <p class="header-subtitle">Welcome back, Admin! Here's what's happening today.</p>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <span class="user-name">@session.FullName</span>
+                    <div class="user-avatar">@initials</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="800">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <span><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Users</h3>
+                        <p class="stat-number">@Model.TotalUsers</p>
+                        <span class="stat-change neutral">Registered users</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <span><i class="bi bi-book-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Knowledge Items</h3>
+                        <p class="stat-number">@Model.TotalKnowledgeItems</p>
+                        <span class="stat-change neutral">Total resources</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1200">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        <span><i class="bi bi-folder-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Categories</h3>
+                        <p class="stat-number">@Model.TotalCategories</p>
+                        <span class="stat-change neutral">Total categories</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1400">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
+                        <span><i class="bi bi-credit-card-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Active Subscriptions</h3>
+                        <p class="stat-number">@Model.TotalActiveSubscriptions</p>
+                        <span class="stat-change neutral">Active plans</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions and Recent Activity -->
+        <section class="content-grid">
+            <!-- Quick Actions -->
+            <div class="content-card quick-actions" data-aos="fade-right" data-aos-duration="1000">
+                <h2 class="card-title">Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn">
+                        <span class="action-icon"><i class="bi bi-plus-circle"></i></span>
+                        <span>Add Knowledge Item</span>
+                    </button>
+                    <button class="action-btn">
+                        <span class="action-icon"><i class="bi bi-person-plus"></i></span>
+                        <span>Add User</span>
+                    </button>
+                    <button class="action-btn">
+                        <span class="action-icon"><i class="bi bi-folder-plus"></i></span>
+                        <span>Create Category</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="content-card recent-activity" data-aos="fade-left" data-aos-duration="1000">
+                <h2 class="card-title">Recent Activity</h2>
+                <div class="activity-list">
+                    @if (Model.RecentActivities != null && Model.RecentActivities.Any())
+                    {
+                        @foreach (var activity in Model.RecentActivities)
+                        {
+                            var iconClass = "bi-info-circle";
+                            var bgColor = "#999";
+                            
+                            if (activity.action?.ToLower().Contains("add") == true || activity.action?.ToLower().Contains("create") == true)
+                            {
+                                iconClass = "bi-plus-circle-fill";
+                                bgColor = "#4CAF50";
+                            }
+                            else if (activity.action?.ToLower().Contains("update") == true || activity.action?.ToLower().Contains("edit") == true)
+                            {
+                                iconClass = "bi-pencil-square";
+                                bgColor = "#2196F3";
+                            }
+                            else if (activity.action?.ToLower().Contains("delete") == true)
+                            {
+                                iconClass = "bi-trash-fill";
+                                bgColor = "#F44336";
+                            }
+                            else if (activity.action?.ToLower().Contains("download") == true)
+                            {
+                                iconClass = "bi-download";
+                                bgColor = "#ff9a00";
+                            }
+                            else if (activity.action?.ToLower().Contains("bookmark") == true)
+                            {
+                                iconClass = "bi-bookmark-fill";
+                                bgColor = "#FF5722";
+                            }
+
+                            var timeAgo = (DateTime.Now - activity.log_date).Days;
+                            var timeDisplay = timeAgo == 0 ? "Today" : 
+                                            timeAgo == 1 ? "Yesterday" : 
+                                            $"{timeAgo} days ago";
+
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: @bgColor;"><i class="bi @iconClass"></i></div>
+                                <div class="activity-details">
+                                    <p class="activity-text"><strong>@activity.action</strong> by @(activity.User?.full_name ?? "Unknown User")</p>
+                                    <span class="activity-time">@timeDisplay</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="text-align: center; color: #999; padding: 20px;">No recent activities found.</p>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- System Overview -->
+        <section class="system-overview" data-aos="fade-up" data-aos-duration="1000">
+            <div class="content-card">
+                <h2 class="card-title">System Overview</h2>
+                <div class="overview-grid">
+                    <div class="overview-item">
+                        <span class="overview-label">Total Downloads</span>
+                        <span class="overview-value">@Model.TotalDownloads</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Total Bookmarks</span>
+                        <span class="overview-value">@Model.TotalBookmarks</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Lessons Learned</span>
+                        <span class="overview-value">@Model.TotalLessonsLearned</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Best Practices</span>
+                        <span class="overview-value">@Model.TotalBestPractices</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Total Payments</span>
+                        <span class="overview-value">₱@Model.TotalPayments.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section class="analytics-section" style="margin-top: 30px;">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;" data-aos="fade-up">
+                <h2 class="card-title" style="margin: 0;">Analytics & Insights</h2>
+                <button onclick="refreshAnalytics()" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: transform 0.2s;">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+
+            <!-- Charts Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 25px; margin-bottom: 25px;">
+                <!-- User Growth Chart -->
+                <div class="content-card" data-aos="fade-up" data-aos-duration="800" style="padding: 25px;">
+                    <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #333; font-weight: 600;">
+                        <i class="bi bi-graph-up" style="color: #ff9a00;"></i> User Growth
+                    </h3>
+                    <div style="height: 300px;">
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Knowledge Items by Category -->
+                <div class="content-card" data-aos="fade-up" data-aos-duration="1000" style="padding: 25px;">
+                    <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #333; font-weight: 600;">
+                        <i class="bi bi-pie-chart-fill" style="color: #4CAF50;"></i> Knowledge by Category
+                    </h3>
+                    <div style="height: 300px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity and Revenue Charts -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 25px;">
+                <!-- Weekly Activity -->
+                <div class="content-card" data-aos="fade-up" data-aos-duration="1200" style="padding: 25px;">
+                    <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #333; font-weight: 600;">
+                        <i class="bi bi-bar-chart-fill" style="color: #2196F3;"></i> Weekly Activity
+                    </h3>
+                    <div style="height: 300px;">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div class="content-card" data-aos="fade-up" data-aos-duration="1400" style="padding: 25px;">
+                    <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #333; font-weight: 600;">
+                        <i class="bi bi-currency-exchange" style="color: #4CAF50;"></i> Subscription Revenue
+                    </h3>
+                    <div style="height: 300px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Pass Model Data to JavaScript -->
+    <script>
+        window.analyticsData = {
+            userGrowth: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UserGrowthData)),
+            categoryDistribution: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryDistribution)),
+            weeklyActivity: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklyActivity)),
+            weeklyRevenue: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklyRevenue))
+        };
+        
+        // Debug: Log data to console
+        console.log('Analytics Data:', window.analyticsData);
+    </script>
+    
+    <!-- Analytics Script -->
+    <script src="~/js/analytics.js"></script>
+}

@@ -1,0 +1,206 @@
+﻿@section Style {
+    <link rel="stylesheet" href="~/css/site.css" />
+}
+
+
+
+<div id="search-bar"></div>
+
+<!-- Sticky Header -->
+<div class="Container">
+    <div class="Container-sa-header-with-Logo">
+        <img src="assets/Logo/Logo.png" class="Logo" alt="Logo-SharpenKnow">
+        <h1>SharpenKnow</h1>
+    </div>
+    <div class="nav">
+        <a href="@Url.Action("Index", "Home")">Home</a>
+        <a href="@Url.Action("Browse_Knowledge", "Home")">Browse Knowledge</a>
+        <a href="@Url.Action("Contact", "Home")">Contact</a>
+        <a href="@Url.Action("About", "Home")">About us</a>
+        <a href="@Url.Action("Login", "Auth")" class="Ask-Now">Login</a>
+    </div>
+</div>
+
+
+<!-- Main -->
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2>Welcome to Your Knowledge Hub</h2>
+            <p>Access, share, and manage educational resources all in one place</p>
+            <form action="@Url.Action("Browse_Knowledge", "Home")" method="get" class="search-bar" id="heroSearchForm">
+                <input type="text" id="searchInput" name="search" placeholder="Search for courses, notes, or resources..." />
+                <button type="submit" class="search-btn">Search</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Quick Access Cards -->
+    <section class="quick-access">
+        <h2 class="section-title" data-aos="fade-up" data-aos-duration="1500" data-aos-offset="400">Quick Access</h2>
+        <div class="cards-container">
+            <div class="card" data-aos="fade-up" data-aos-duration="1500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-book-fill"></i></div>
+                <h3>Browse Knowledge</h3>
+                <p>Explore educational resources shared by our community</p>
+                <a href="@Url.Action("Browse_Knowledge", "Home")" class="card-link">Browse Now</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-file-text-fill"></i></div>
+                <h3>Notes & Documents</h3>
+                <p>Your personal collection of notes and resources</p>
+                <a href="@Url.Action("Browse_Knowledge", "Home")" class="card-link">View Resources</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-bullseye"></i></div>
+                <h3>Study Groups</h3>
+                <p>Collaborate with peers and share knowledge</p>
+                <a href="#" class="card-link">Join Groups</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="3000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-graph-up"></i></div>
+                <h3>Progress Tracker</h3>
+                <p>Monitor your learning progress and achievements</p>
+                <a href="#" class="card-link">View Progress</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="recent-activity">
+        <h2 class="section-title">Recent Activity</h2>
+        <div class="activity-container">
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-book-half"></i></div>
+                <div class="activity-details">
+                    <h4>Data Structures - Chapter 5</h4>
+                    <p>Updated 2 hours ago</p>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="activity-details">
+                    <h4>Quiz: Object-Oriented Programming</h4>
+                    <p>Completed - Score: 95%</p>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon"><i class="bi bi-chat-dots-fill"></i></div>
+                <div class="activity-details">
+                    <h4>New comment on "Algorithm Notes"</h4>
+                    <p>3 hours ago</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section -->
+    <section class="resources-section">
+        <h2 class="section-title">Popular Resources</h2>
+        <div class="resources-grid">
+            <div class="resource-card">
+                <img src="assets/images/placeholder.jpg" alt="Resource" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Introduction to Programming</h3>
+                    <p>Comprehensive guide for beginners</p>
+                    <span class="resource-tag">PDF</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <img src="assets/images/placeholder.jpg" alt="Resource" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Web Development Basics</h3>
+                    <p>HTML, CSS, and JavaScript fundamentals</p>
+                    <span class="resource-tag">Video</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <img src="assets/images/placeholder.jpg" alt="Resource" class="resource-img" onerror="this.style.display='none'">
+                <div class="resource-content">
+                    <h3>Database Management</h3>
+                    <p>SQL and NoSQL concepts</p>
+                    <span class="resource-tag">Notes</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Need Help Finding Something?</h2>
+            <p>Our team is ready to help you discover the perfect resources for your learning journey</p>
+            <a href="#search-bar" class="cta-button">Ask Now</a>
+        </div>
+    </section>
+</main>
+
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>SharpenKnow</h3>
+            <p>Empowering students with accessible knowledge management</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                <li><a href="@Url.Action("Contact", "Home")">Contact</a></li>
+                <li><a href="@Url.Action("About", "Home")">About Us</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="@Url.Action("Contact", "Home")">Contact Us</a></li>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Connect</h4>
+            <div class="social-links">
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 SharpenKnow. All rights reserved.</p>
+    </div>
+</footer>
+
+@section Scripts {
+    <script>
+        // Enhanced search functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchForm = document.getElementById('heroSearchForm');
+            const searchInput = document.getElementById('searchInput');
+            
+            // Handle form submission
+            searchForm.addEventListener('submit', function(e) {
+                // Trim whitespace from search input
+                searchInput.value = searchInput.value.trim();
+                
+                // If search is empty, prevent submission and browse all
+                if (searchInput.value === '') {
+                    e.preventDefault();
+                    window.location.href = '@Url.Action("Browse_Knowledge", "Home")';
+                }
+            });
+            
+            // Focus search input when user presses '/' key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+        });
+    </script>
+}

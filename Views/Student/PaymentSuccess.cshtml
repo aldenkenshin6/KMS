@@ -1,0 +1,297 @@
+@{
+    ViewData["Title"] = "Payment Successful";
+    var isLoggedIn = ViewContext.HttpContext.Session.GetInt32("IsLogin");
+    var userId = ViewContext.HttpContext.Session.GetInt32("UserId");
+    var role = ViewContext.HttpContext.Session.GetString("Role");
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .success-container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: scaleIn 0.6s ease-out 0.2s both;
+        }
+
+        @@keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon i {
+            color: white;
+            font-size: 50px;
+        }
+
+        .error-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .details-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-label i {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .alert-box i {
+            color: #ffc107;
+            margin-right: 10px;
+        }
+
+        @@media (max-width: 600px) {
+            .success-container {
+                padding: 40px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        @if (ViewBag.Success == true)
+        {
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+
+            <h1>Payment Successful!</h1>
+            <p class="subtitle">Your subscription has been activated</p>
+
+            <div class="details-box">
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <i class="fas fa-crown"></i>
+                        <span>Plan</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.PlanName</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Valid Until</span>
+                    </div>
+                    <div class="detail-value">@ViewBag.EndDate</div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <i class="fas fa-infinity"></i>
+                        <span>Downloads</span>
+                    </div>
+                    <div class="detail-value">Unlimited</div>
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>What's Next?</strong> You now have unlimited access to all knowledge items and features. Start exploring the complete library!
+            </div>
+
+            <div class="actions">
+                <a href="/Student/Index" class="btn btn-primary">
+                    <i class="fas fa-home"></i>
+                    Go to Dashboard
+                </a>
+                <a href="/Student/Browse_Knowledge" class="btn btn-secondary">
+                    <i class="fas fa-book"></i>
+                    Browse Knowledge
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="success-icon error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <h1>Oops! Something went wrong</h1>
+            <p class="subtitle">@(ViewBag.Message ?? "We couldn't process your subscription.")</p>
+
+            <div class="alert-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>Need Help?</strong> If your payment was successful but this error persists, please contact support with your transaction details.
+            </div>
+
+            <div class="actions">
+                <a href="/Student/Subscriptions" class="btn btn-primary">
+                    <i class="fas fa-redo"></i>
+                    Try Again
+                </a>
+                <a href="/Student/Index" class="btn btn-secondary">
+                    <i class="fas fa-home"></i>
+                    Go to Dashboard
+                </a>
+            </div>
+        }
+    </div>
+</body>
+</html>

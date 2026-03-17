@@ -1,0 +1,181 @@
+@section Style {
+    <link rel="stylesheet" href="~/css/student-crud.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <a href="@Url.Action("Course", "Student")" class="back-link">
+                    <span>← Back to List</span>
+                </a>
+                <h1>Add New Study Material</h1>
+                <p class="header-subtitle">Create a new learning resource</p>
+            </div>
+        </header>
+
+        <!-- Form Section -->
+        <section class="form-section">
+            <div class="form-container">
+                @if (TempData["Error"] != null)
+                {
+                    <div style="background-color: #f8d7da; color: #842029; padding: 18px 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #f5c2c7; text-align: center; font-weight: 500;">
+                        @TempData["Error"]
+                    </div>
+                }
+                
+                <form method="post" asp-action="Create" asp-controller="Student" class="resource-form" enctype="multipart/form-data">
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="title" class="form-label required">Title</label>
+                            <input type="text" id="title" name="title" class="form-input" placeholder="e.g., Algebra - Quadratic Equations" maxlength="50" required>
+                            <span class="form-hint">Maximum 50 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" name="description" class="form-textarea" rows="4" maxlength="255" placeholder="Describe the topic and what this material covers..."></textarea>
+                            <span class="form-hint">Maximum 255 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category_id" class="form-label required">Category</label>
+                            <select id="category_id" name="category_id" class="form-select" required>
+                                <option value="">Select subject</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var category in ViewBag.Categories)
+                                    {
+                                        <option value="@category.category_id">@category.category_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="content_type" class="form-label required">Content Type</label>
+                            <select id="content_type" name="content_type" class="form-select" required>
+                                <option value="">Select content type</option>
+                                <option value="PDF">PDF Document</option>
+                                <option value="Video">Video</option>
+                                <option value="Article">Article</option>
+                                <option value="Document">Document</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="file" class="form-label">Upload File</label>
+                            <input type="file" id="file" name="file" class="form-input" accept=".pdf,.jpg,.jpeg,.png,.gif,.bmp,.svg,.webp,.mp4,.avi,.mov,.wmv,.flv,.mkv,.webm,.mpeg,.mpg">
+                            <span class="form-hint">PDF, Images (JPG, PNG, GIF, etc.), or Videos (MP4, AVI, etc.)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="@Url.Action("Course", "Student")" class="btn btn-secondary">Cancel</a>
+                        <button type="reset" class="btn btn-outline">Reset</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon"><i class="bi bi-save"></i></span>
+                            Create Study Material
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        // Form validation
+        document.querySelector('.resource-form').addEventListener('submit', function(e) {
+            const title = document.getElementById('title').value;
+            if (title.length > 50) {
+                e.preventDefault();
+                alert('Title must be 50 characters or less');
+            }
+        });
+
+        // File type validation
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const allowedExtensions = [
+                    '.pdf',
+                    '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp',
+                    '.mp4', '.avi', '.mov', '.wmv', '.flv', '.mkv', '.webm', '.mpeg', '.mpg'
+                ];
+                const fileName = file.name.toLowerCase();
+                const isValid = allowedExtensions.some(ext => fileName.endsWith(ext));
+                
+                if (!isValid) {
+                    alert('Invalid file type. Please upload only PDF, Image (JPG, PNG, GIF, etc.), or Video (MP4, AVI, etc.) files.');
+                    e.target.value = '';
+                }
+            }
+        });
+    </script>
+}

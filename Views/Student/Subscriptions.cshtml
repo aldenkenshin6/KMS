@@ -1,0 +1,558 @@
+@model IEnumerable<KMS_Project.Models.Subscription_Plan>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-crud.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1>Subscription Plans</h1>
+                <p class="header-subtitle">Choose the perfect plan for your learning journey</p>
+            </div>
+        </header>
+
+        <!-- Current Subscription Status -->
+        @if (ViewBag.HasActiveSubscription && ViewBag.CurrentSubscription != null)
+        {
+            var subscription = ViewBag.CurrentSubscription as KMS_Project.Models.Subscription;
+            if (subscription != null)
+            {
+            <div style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 16px; padding: 32px; margin-bottom: 32px; color: white; box-shadow: 0 8px 25px rgba(17, 153, 142, 0.3);">
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                    <div style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="bi bi-check-circle-fill" style="font-size: 42px;"></i>
+                    </div>
+                    <div style="flex: 1; min-width: 250px;">
+                        <h2 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 700;">Active Subscription</h2>
+                        <p style="margin: 0 0 12px 0; font-size: 18px; opacity: 0.95; font-weight: 500;">@(subscription.Subscription_Plan?.plan_name ?? "Premium Plan")</p>
+                        <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px;">
+                            <div>
+                                <p style="margin: 0; font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px;">Start Date</p>
+                                <p style="margin: 4px 0 0 0; font-size: 16px; font-weight: 600;">@subscription.start_date.ToString("MMM dd, yyyy")</p>
+                            </div>
+                            <div>
+                                <p style="margin: 0; font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px;">End Date</p>
+                                <p style="margin: 4px 0 0 0; font-size: 16px; font-weight: 600;">@subscription.end_date.ToString("MMM dd, yyyy")</p>
+                            </div>
+                            <div>
+                                <p style="margin: 0; font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px;">Days Remaining</p>
+                                <p style="margin: 4px 0 0 0; font-size: 16px; font-weight: 600;">@((subscription.end_date - DateTime.Now).Days) days</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border-radius: 16px; padding: 20px 28px;">
+                        <i class="bi bi-infinity" style="font-size: 48px; margin-bottom: 8px; display: block;"></i>
+                        <p style="margin: 0; font-size: 13px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Unlimited Downloads</p>
+                    </div>
+                </div>
+            </div>
+            }
+        }
+        else
+        {
+            <!-- Free Plan Status -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 32px; margin-bottom: 32px; color: white; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);">
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: space-between;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h2 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 700;">Free Plan</h2>
+                        <p style="margin: 0 0 16px 0; font-size: 16px; opacity: 0.95;">You are currently on the free plan with limited downloads.</p>
+                        <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 12px; padding: 16px; display: inline-block;">
+                            <p style="margin: 0; font-size: 14px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Downloads Used</p>
+                            <p style="margin: 0; font-size: 28px; font-weight: 700;">@ViewBag.DownloadCount / 3</p>
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <i class="bi bi-lock-fill" style="font-size: 64px; opacity: 0.3; margin-bottom: 8px; display: block;"></i>
+                        <p style="margin: 0; font-size: 14px; opacity: 0.8;">Upgrade to unlock unlimited access</p>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Pricing Plans -->
+        <section>
+            <div style="text-align: center; margin-bottom: 48px;">
+                <h2 style="font-size: 32px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">Choose Your Plan</h2>
+                <p style="font-size: 18px; color: #64748b; max-width: 600px; margin: 0 auto;">Select the subscription that best fits your learning needs</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-bottom: 48px;">
+                <!-- Free Plan Card -->
+                <div style="background: white; border-radius: 20px; padding: 0; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; position: relative; border: 1px solid #e5e7eb;">
+                    <div style="padding: 40px 32px;">
+                        <!-- Plan Header -->
+                        <div style="text-align: center; margin-bottom: 32px;">
+                            <div style="background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                <i class="bi bi-gift-fill" style="font-size: 36px; color: white;"></i>
+                            </div>
+                            <h3 style="font-size: 28px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0;">Free Plan</h3>
+                            <p style="color: #64748b; font-size: 15px; margin: 0; min-height: 40px;">Get started with limited access</p>
+                        </div>
+
+                        <!-- Price -->
+                        <div style="text-align: center; margin-bottom: 32px; padding: 24px; background: #f8fafc; border-radius: 16px;">
+                            <div style="display: flex; align-items: baseline; justify-content: center; gap: 4px;">
+                                <span style="font-size: 24px; font-weight: 600; color: #64748b;">₱</span>
+                                <span style="font-size: 48px; font-weight: 700; color: #1e293b;">0</span>
+                            </div>
+                            <p style="margin: 8px 0 0 0; color: #64748b; font-size: 15px; font-weight: 500;">Forever Free</p>
+                        </div>
+
+                        <!-- Features -->
+                        <div style="margin-bottom: 32px;">
+                            <ul style="list-style: none; padding: 0; margin: 0;">
+                                <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                    <i class="bi bi-check-circle-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                    <span style="color: #475569; font-size: 15px;">3 Downloads Only</span>
+                                </li>
+                                <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                    <i class="bi bi-check-circle-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                    <span style="color: #475569; font-size: 15px;">Basic Resource Access</span>
+                                </li>
+                                <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                    <i class="bi bi-x-circle-fill" style="color: #ef4444; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                    <span style="color: #94a3b8; font-size: 15px; text-decoration: line-through;">Limited Content</span>
+                                </li>
+                                <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px;">
+                                    <i class="bi bi-x-circle-fill" style="color: #ef4444; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                    <span style="color: #94a3b8; font-size: 15px; text-decoration: line-through;">No Priority Support</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Current Plan Badge -->
+                        @if (!ViewBag.HasActiveSubscription)
+                        {
+                            <div style="width: 100%; padding: 16px; border: 2px solid #10b981; background: #f0fdf4; border-radius: 12px; font-size: 16px; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; color: #10b981;">
+                                <i class="bi bi-check-circle-fill"></i> Current Plan
+                            </div>
+                        }
+                        else
+                        {
+                            <button disabled style="width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: not-allowed; text-transform: uppercase; letter-spacing: 0.5px; background: #f1f5f9; color: #94a3b8;">
+                                <i class="bi bi-lock-fill"></i> Basic Plan
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Paid Plans from Database -->
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var plan in Model)
+                    {
+                        var isPopular = plan.plan_name?.Contains("Premium") == true || plan.plan_name?.Contains("Pro") == true;
+                        
+                        <div style="background: white; border-radius: 20px; padding: 0; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; position: relative; @(isPopular ? "border: 3px solid #667eea;" : "border: 1px solid #e5e7eb;")">
+                            @if (isPopular)
+                            {
+                                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                                    <i class="bi bi-star-fill"></i> Most Popular
+                                </div>
+                            }
+                            
+                            <div style="padding: 40px 32px;">
+                                <!-- Plan Header -->
+                                <div style="text-align: center; margin-bottom: 32px;">
+                                    <div style="@(isPopular ? "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" : "background: linear-gradient(135deg, #64748b 0%, #475569 100%);") width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                        <i class="bi @(isPopular ? "bi-rocket-takeoff-fill" : "bi-box-fill")" style="font-size: 36px; color: white;"></i>
+                                    </div>
+                                    <h3 style="font-size: 28px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0;">@plan.plan_name</h3>
+                                    <p style="color: #64748b; font-size: 15px; margin: 0; min-height: 40px;">@(plan.description ?? "Full access to all learning resources")</p>
+                                </div>
+
+                                <!-- Price -->
+                                <div style="text-align: center; margin-bottom: 32px; padding: 24px; background: #f8fafc; border-radius: 16px;">
+                                    <div style="display: flex; align-items: baseline; justify-content: center; gap: 4px;">
+                                        <span style="font-size: 24px; font-weight: 600; color: #64748b;">₱</span>
+                                        <span style="font-size: 48px; font-weight: 700; color: #1e293b;">@plan.price.ToString("N0")</span>
+                                    </div>
+                                    <p style="margin: 8px 0 0 0; color: #64748b; font-size: 15px; font-weight: 500;">@plan.duration</p>
+                                </div>
+
+                                <!-- Plan Details Badge -->
+                                <div style="background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%); border-radius: 12px; padding: 16px; margin-bottom: 24px; border-left: 4px solid @(isPopular ? "#667eea" : "#64748b");">
+                                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                        <i class="bi bi-clock-fill" style="color: @(isPopular ? "#667eea" : "#64748b"); font-size: 18px;"></i>
+                                        <div>
+                                            <p style="margin: 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Duration</p>
+                                            <p style="margin: 0; font-size: 15px; color: #1e293b; font-weight: 700;">@plan.duration</p>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <i class="bi bi-calendar-check-fill" style="color: @(isPopular ? "#667eea" : "#64748b"); font-size: 18px;"></i>
+                                        <div>
+                                            <p style="margin: 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Valid Until</p>
+                                            <p style="margin: 0; font-size: 15px; color: #1e293b; font-weight: 700;">@(DateTime.Now.AddMonths(plan.duration?.Contains("month", StringComparison.OrdinalIgnoreCase) == true ? int.Parse(System.Text.RegularExpressions.Regex.Match(plan.duration, @"\d+").Value) : (plan.duration?.Contains("year", StringComparison.OrdinalIgnoreCase) == true ? int.Parse(System.Text.RegularExpressions.Regex.Match(plan.duration, @"\d+").Value) * 12 : 1)).ToString("MMM dd, yyyy"))</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Features -->
+                                <div style="margin-bottom: 24px;">
+                                    <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
+                                        <i class="bi bi-list-check" style="color: @(isPopular ? "#667eea" : "#64748b");"></i>
+                                        What's Included
+                                    </h4>
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-infinity" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">Unlimited Downloads</span>
+                                                <span style="color: #64748b; font-size: 13px;">Download any resource without restrictions</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-collection-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">Complete Resource Library</span>
+                                                <span style="color: #64748b; font-size: 13px;">Access to all knowledge items, lessons, and best practices</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-file-earmark-pdf-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">All File Formats</span>
+                                                <span style="color: #64748b; font-size: 13px;">PDF, PowerPoint, Word, Excel, and Video files</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-bookmark-star-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">Unlimited Bookmarks</span>
+                                                <span style="color: #64748b; font-size: 13px;">Save and organize your favorite resources</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-search-heart-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">Advanced Search & Filters</span>
+                                                <span style="color: #64748b; font-size: 13px;">Find exactly what you need instantly</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px; border-bottom: 1px solid #f1f5f9;">
+                                            <i class="bi bi-bell-fill" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">New Content Notifications</span>
+                                                <span style="color: #64748b; font-size: 13px;">Get notified when new resources are added</span>
+                                            </div>
+                                        </li>
+                                        <li style="padding: 12px 0; display: flex; align-items: start; gap: 12px;">
+                                            <i class="bi bi-headset" style="color: #10b981; font-size: 20px; flex-shrink: 0; margin-top: 2px;"></i>
+                                            <div>
+                                                <span style="color: #1e293b; font-size: 15px; font-weight: 600; display: block;">Priority Support</span>
+                                                <span style="color: #64748b; font-size: 13px;">24/7 dedicated support for all your inquiries</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Value Highlight -->
+                                @{
+                                    var monthlyValue = plan.duration?.Contains("month", StringComparison.OrdinalIgnoreCase) == true 
+                                        ? plan.price / decimal.Parse(System.Text.RegularExpressions.Regex.Match(plan.duration, @"\d+").Value)
+                                        : (plan.duration?.Contains("year", StringComparison.OrdinalIgnoreCase) == true 
+                                            ? plan.price / (decimal.Parse(System.Text.RegularExpressions.Regex.Match(plan.duration, @"\d+").Value) * 12)
+                                            : plan.price);
+                                }
+                                <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: center;">
+                                    <p style="margin: 0; font-size: 13px; color: #065f46; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; margin-bottom: 4px;">
+                                        <i class="bi bi-tag-fill"></i> Best Value
+                                    </p>
+                                    <p style="margin: 0; font-size: 20px; color: #047857; font-weight: 700;">
+                                        Only ₱@monthlyValue.ToString("N2") per month
+                                    </p>
+                                </div>
+
+                                <!-- Subscribe Button -->
+                                <button onclick="subscribeToPlan(@plan.plan_id, '@plan.plan_name', @plan.price, '@plan.duration')" 
+                                        class="@(isPopular ? "btn-popular" : "btn-standard")" 
+                                        style="width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 0.5px; @(isPopular ? "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);" : "background: #f1f5f9; color: #475569;")">
+                                    <i class="bi bi-cart-check-fill"></i> Subscribe Now
+                                </button>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="text-align: center; padding: 80px 20px; background: white; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); grid-column: 1 / -1;">
+                    <i class="bi bi-inbox" style="font-size: 80px; color: #e5e7eb; display: block; margin-bottom: 24px;"></i>
+                        <h3 style="color: #64748b; font-weight: 600; font-size: 24px; margin-bottom: 12px;">No Premium Plans Available</h3>
+                        <p style="color: #94a3b8; font-size: 16px; margin: 0;">Only the free plan is currently available.</p>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Subscription Modal -->
+<div id="subscriptionModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 10000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 24px; max-width: 500px; width: 90%; padding: 0; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalSlideUp 0.3s ease;">
+        <!-- Modal Header -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 32px; text-align: center; color: white;">
+            <i class="bi bi-credit-card-fill" style="font-size: 56px; margin-bottom: 16px; display: block; opacity: 0.9;"></i>
+            <h3 style="margin: 0; font-size: 28px; font-weight: 700;">Confirm Subscription</h3>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 32px;">
+            <div style="text-align: center; margin-bottom: 28px;">
+                <p style="font-size: 16px; color: #64748b; margin-bottom: 16px;">You are subscribing to:</p>
+                <h4 id="modalPlanName" style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0 0 16px 0;">Premium Plan</h4>
+                
+                <!-- Pricing Box -->
+                <div style="background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%); border-radius: 16px; padding: 24px; margin-bottom: 20px; border: 2px solid #667eea;">
+                    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;">
+                        <div style="text-align: center;">
+                            <p style="margin: 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Total Amount</p>
+                            <p id="modalPrice" style="margin: 4px 0 0 0; font-size: 36px; font-weight: 700; color: #667eea;">₱999</p>
+                        </div>
+                        <div style="width: 2px; height: 40px; background: #cbd5e1;"></div>
+                        <div style="text-align: center;">
+                            <p style="margin: 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Duration</p>
+                            <p id="modalDuration" style="margin: 4px 0 0 0; font-size: 18px; font-weight: 700; color: #1e293b;">1 Month</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validity Period -->
+                <div style="background: #f0fdf4; border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #86efac;">
+                    <div style="display: flex; align-items: center; gap: 12px; justify-content: center;">
+                        <i class="bi bi-calendar-check-fill" style="color: #16a34a; font-size: 24px;"></i>
+                        <div style="text-align: left;">
+                            <p style="margin: 0; font-size: 12px; color: #15803d; font-weight: 600;">Valid From</p>
+                            <p id="modalValidPeriod" style="margin: 0; font-size: 15px; color: #166534; font-weight: 700;">Feb 25, 2026 - Mar 25, 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Summary -->
+            <div style="background: #fefce8; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #fde047;">
+                <h5 style="margin: 0 0 12px 0; font-size: 14px; font-weight: 700; color: #854d0e; display: flex; align-items: center; gap: 8px;">
+                    <i class="bi bi-star-fill"></i> What You'll Get
+                </h5>
+                <ul style="margin: 0; padding-left: 20px; color: #713f12; font-size: 13px; line-height: 1.8;">
+                    <li><strong>Unlimited Downloads</strong> - No restrictions</li>
+                    <li><strong>All Resources</strong> - Complete library access</li>
+                    <li><strong>All File Types</strong> - PDF, PPT, Videos & more</li>
+                    <li><strong>Priority Support</strong> - 24/7 assistance</li>
+                </ul>
+            </div>
+
+            <div style="background: #e0f2fe; border-left: 4px solid #0284c7; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+                <p style="margin: 0; color: #075985; font-size: 14px; line-height: 1.6;">
+                    <i class="bi bi-shield-check"></i> <strong>Secure Payment:</strong> Powered by PayMongo. We accept Credit/Debit Cards, GCash, PayMaya, and GrabPay.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button onclick="closeModal()" style="flex: 1; padding: 14px; border: 2px solid #e5e7eb; background: white; color: #64748b; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                    Cancel
+                </button>
+                <button onclick="confirmSubscription()" style="flex: 1; padding: 14px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">
+                    <i class="bi bi-check-circle-fill"></i> Confirm & Pay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes modalSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn-popular:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5) !important;
+    }
+
+    .btn-standard:hover {
+        background: #e2e8f0 !important;
+        color: #1e293b !important;
+    }
+
+    .stat-card-wrapper:hover {
+        transform: translateY(-6px);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let selectedPlanId = 0;
+        let selectedPlanName = '';
+        let selectedPlanPrice = 0;
+        let selectedPlanDuration = '';
+
+        function subscribeToPlan(planId, planName, price, duration) {
+            selectedPlanId = planId;
+            selectedPlanName = planName;
+            selectedPlanPrice = price;
+            selectedPlanDuration = duration;
+
+            // Update modal content
+            document.getElementById('modalPlanName').textContent = planName;
+            document.getElementById('modalPrice').textContent = '₱' + price.toLocaleString('en-PH', { minimumFractionDigits: 2 });
+            document.getElementById('modalDuration').textContent = duration;
+            
+            // Calculate validity period
+            const startDate = new Date();
+            let endDate = new Date();
+            
+            // Parse duration to calculate end date
+            const durationLower = duration.toLowerCase();
+            const numberMatch = duration.match(/\d+/);
+            const durationNumber = numberMatch ? parseInt(numberMatch[0]) : 1;
+            
+            if (durationLower.includes('month')) {
+                endDate.setMonth(endDate.getMonth() + durationNumber);
+            } else if (durationLower.includes('year')) {
+                endDate.setFullYear(endDate.getFullYear() + durationNumber);
+            } else if (durationLower.includes('day')) {
+                endDate.setDate(endDate.getDate() + durationNumber);
+            } else {
+                endDate.setMonth(endDate.getMonth() + 1); // Default to 1 month
+            }
+            
+            // Format dates
+            const formatDate = (date) => {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                return months[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+            };
+            
+            document.getElementById('modalValidPeriod').textContent = 
+                formatDate(startDate) + ' - ' + formatDate(endDate);
+            
+            const modal = document.getElementById('subscriptionModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('subscriptionModal').style.display = 'none';
+        }
+
+        function confirmSubscription() {
+            // Show loading state
+            const confirmBtn = event.target;
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+
+            // Create PayMongo payment
+            fetch('@Url.Action("SubscribeToPlan", "Student")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    planId: selectedPlanId,
+                    planName: selectedPlanName,
+                    amount: selectedPlanPrice,
+                    duration: selectedPlanDuration
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.checkoutUrl) {
+                        // Redirect to PayMongo checkout page
+                        window.location.href = data.checkoutUrl;
+                    } else {
+                        // Success without payment (for testing)
+                        alert('Subscription successful!\n\n' + data.message);
+                        window.location.reload();
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing your subscription. Please try again.');
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalText;
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('subscriptionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+}

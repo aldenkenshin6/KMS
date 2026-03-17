@@ -1,0 +1,816 @@
+@model KMS_Project.Models.Knowledge_Item;
+
+@section Style {
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .details-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: white;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: #f5f5f5;
+            transform: translateX(-5px);
+        }
+
+        .details-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .details-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 40px;
+            color: white;
+        }
+
+        .content-type-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .details-title {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .details-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            opacity: 0.95;
+            font-size: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .details-body {
+            padding: 40px;
+        }
+
+        .info-section {
+            margin-bottom: 40px;
+        }
+
+        .info-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .info-content {
+            font-size: 18px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .category-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .download-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .download-section h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .download-section p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(255, 107, 0, 0.3);
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 0, 0.4);
+        }
+
+        .login-required {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 15px;
+            border: 2px solid #ffc107;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 0;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .modal-header p {
+            opacity: 0.95;
+            font-size: 15px;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: white;
+            background: none;
+            border: none;
+            line-height: 1;
+            transition: transform 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .form-group input:focus {
+            border-color: #ff9a00;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 154, 0, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .modal-footer {
+            text-align: center;
+            padding: 20px 40px 40px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .modal-footer p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .modal-footer a {
+            color: #ff9a00;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .modal-footer a:hover {
+            text-decoration: underline;
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @@keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .details-header {
+                padding: 40px 20px;
+            }
+
+            .details-title {
+                font-size: 28px;
+            }
+
+            .details-body {
+                padding: 30px 20px;
+            }
+
+            .download-section {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+}
+
+<!-- Header -->
+<div class="Container">
+    <div class="Container-sa-header-with-Logo">
+        <img src="~/assets/Logo/Logo.png" class="Logo" alt="Logo-SharpenKnow">
+        <h1>SharpenKnow</h1>
+    </div>
+    <div class="nav">
+        <a href="@Url.Action("Index", "Home")">Home</a>
+        <a href="@Url.Action("Browse_Knowledge", "Home")">Browse Knowledge</a>
+        <a href="@Url.Action("Contact", "Home")">Contact</a>
+        <a href="@Url.Action("About", "Home")">About us</a>
+        <a href="@Url.Action("Login", "Auth")" class="Ask-Now">Login</a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<main class="details-container">
+    <a href="@Url.Action("Browse_Knowledge", "Home")" class="back-button">
+        <i class="bi bi-arrow-left"></i> Back to Browse
+    </a>
+
+    <div class="details-card" data-aos="fade-up" data-aos-duration="1000">
+        <!-- Header Section -->
+        <div class="details-header">
+            <span class="content-type-badge">@Model.content_type</span>
+            <h1 class="details-title">@Model.title</h1>
+            <div class="details-meta">
+                <span class="meta-item">
+                    <i class="bi bi-person-circle"></i>
+                    By @(Model.Users?.full_name ?? "Anonymous")
+                </span>
+                <span class="meta-item">
+                    <i class="bi bi-calendar-check"></i>
+                    @Model.created_at.ToString("MMMM dd, yyyy")
+                </span>
+                <span class="meta-item">
+                    <i class="bi bi-eye"></i>
+                    @Model.status
+                </span>
+            </div>
+        </div>
+
+        <!-- Body Section -->
+        <div class="details-body">
+            <div class="info-section">
+                <div class="info-label">Description</div>
+                <div class="info-content">@Model.description</div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-label">Category</div>
+                <span class="category-tag">
+                    <i class="bi bi-tag-fill"></i>
+                    @Model.Category?.category_name
+                </span>
+            </div>
+
+            <!-- File Preview Section -->
+            @if (!string.IsNullOrEmpty(Model.file_path))
+            {
+                var extension = System.IO.Path.GetExtension(Model.file_path).ToLower();
+                var isPdf = extension == ".pdf";
+                var isImage = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp" }.Contains(extension);
+                var isVideo = new[] { ".mp4", ".webm", ".ogg" }.Contains(extension);
+                
+                <div class="info-section">
+                    <div class="info-label">File Preview</div>
+                    <div style="background: white; border: 2px solid #e0e0e0; border-radius: 15px; overflow: hidden; margin-bottom: 20px;">
+                        <!-- Automatic File Viewer -->
+                        <div class="file-viewer protected-content" style="user-select: none;">
+                            @if (isPdf)
+                            {
+                                <!-- PDF.js Viewer Container -->
+                                <div id="pdf-viewer-container" style="position: relative; background: #525659;">
+                                    <div id="pdf-controls" style="background: #323639; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 15px; border-bottom: 1px solid #666; flex-wrap: wrap;">
+                                        <button id="prev-page" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                            <i class="bi bi-chevron-left"></i> Previous
+                                        </button>
+                                        <span id="page-info" style="color: white; font-size: 14px; min-width: 120px; text-align: center;">
+                                            Page <span id="page-num">1</span> / <span id="page-count">1</span>
+                                        </span>
+                                        <button id="next-page" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                            Next <i class="bi bi-chevron-right"></i>
+                                        </button>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <button id="zoom-out" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                <i class="bi bi-zoom-out"></i>
+                                            </button>
+                                            <span id="zoom-level" style="color: white; font-size: 14px; min-width: 50px; text-align: center;">100%</span>
+                                            <button id="zoom-in" class="pdf-nav-btn" style="background: #4a4a4a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                                                <i class="bi bi-zoom-in"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="pdf-canvas-wrapper" style="overflow: auto; height: 600px; display: flex; justify-content: center; align-items: flex-start; padding: 20px; background: #525659;">
+                                        <canvas id="pdf-canvas" style="box-shadow: 0 2px 8px rgba(0,0,0,0.3); background: white;"></canvas>
+                                    </div>
+                                    <div id="pdf-loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 18px; display: none;">
+                                        <i class="bi bi-hourglass-split" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
+                                        Loading PDF...
+                                    </div>
+                                </div>
+                                <input type="hidden" id="pdf-url" value="@Model.file_path" />
+                            }
+                            else if (isImage)
+                            {
+                                <div style="text-align: center; padding: 20px; background: #f8f9fa;">
+                                    <img src="@Model.file_path" alt="@Model.title" class="protected-image" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); user-select: none;" />
+                                </div>
+                            }
+                            else if (isVideo)
+                            {
+                                <video controls controlsList="nodownload" style="width: 100%; max-height: 600px; background: #000;">
+                                    <source src="@Model.file_path" type="video/@extension.TrimStart('.')">
+                                    Your browser does not support the video tag.
+                                </video>
+                            }
+                            else
+                            {
+                                <div style="text-align: center; padding: 40px; background: #f8f9fa;">
+                                    <i class="bi bi-file-earmark-text" style="font-size: 64px; color: #ccc; margin-bottom: 15px; display: block;"></i>
+                                    <p style="color: #666; margin-bottom: 10px;"><strong>@System.IO.Path.GetFileName(Model.file_path)</strong></p>
+                                    <p style="color: #999; font-size: 14px;">Preview not available for this file type. Login to download.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Download Section -->
+            <div class="download-section">
+                <h3><i class="bi bi-download"></i> Download Resource</h3>
+                <p>Access this educational resource and add it to your collection</p>
+                
+                @if (ViewBag.IsLoggedIn)
+                {
+                    <a href="@Model.file_path" class="btn-download" download>
+                        <i class="bi bi-cloud-download-fill"></i> Download Now
+                    </a>
+                }
+                else
+                {
+                    <button type="button" class="btn-download" onclick="showLoginModal()">
+                        <i class="bi bi-lock-fill"></i> Login to Download
+                    </button>
+                    <div class="login-required">
+                        <i class="bi bi-info-circle"></i> You must be logged in to download this resource
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Welcome Back!</h2>
+            <p>Login to access your learning resources</p>
+            <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+        </div>
+        
+        <form method="post" asp-action="Login" asp-controller="Auth">
+            @Html.AntiForgeryToken()
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="email">
+                        <i class="bi bi-envelope"></i> Email Address
+                    </label>
+                    <input type="email" name="Email" id="email" placeholder="Enter your email" required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="bi bi-lock"></i> Password
+                    </label>
+                    <input type="password" name="Password" id="password" placeholder="Enter your password" required>
+                </div>
+                    <altcha-widget id="altcha-widget"
+                                    challengeurl="/api/altcha/challenge"
+                                    name="AltchaPayload"
+                                    style="
+                                        --altcha-max-width: 100%;
+                                        --altcha-border-radius: 10px;
+                                        --altcha-border-width: 1px;
+                                        width: 100%;
+                                        display: block;
+                                    ">
+                    </altcha-widget>
+
+                    <button type="submit" id="loginBtn"
+                            style="background: linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%);
+                                    color: #666666;
+                                    padding: 18px 50px;
+                                    border: none;
+                                    border-radius: 30px;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    cursor: not-allowed;
+                                    transition: all 0.3s;
+                                    box-shadow: none;
+                                    margin-top: 10px;
+                                    width: 100%;
+                                    opacity: 0.6;"
+                            disabled>
+                        Login
+                    </button>
+            </div>
+
+            <div class="modal-footer">
+                <p>
+                    Don't have an account? 
+                    <a href="@Url.Action("Register", "Auth")">Sign Up</a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+
+        // Configure PDF.js worker
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+            // PDF Viewer Implementation
+            let pdfDoc = null;
+            let pageNum = 1;
+            let pageRendering = false;
+            let pageNumPending = null;
+            let scale = 1.5;
+            const canvas = document.getElementById('pdf-canvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+
+            if (document.getElementById('pdf-url') && canvas && ctx) {
+                const pdfUrl = document.getElementById('pdf-url').value;
+                
+                // Load PDF
+                document.getElementById('pdf-loading').style.display = 'block';
+                
+                pdfjsLib.getDocument(pdfUrl).promise.then(function(pdfDoc_) {
+                    pdfDoc = pdfDoc_;
+                    document.getElementById('page-count').textContent = pdfDoc.numPages;
+                    document.getElementById('pdf-loading').style.display = 'none';
+                    
+                    // Initial/first page rendering
+                    renderPage(pageNum);
+                }).catch(function(error) {
+                    console.error('Error loading PDF:', error);
+                    document.getElementById('pdf-loading').innerHTML = '<i class="bi bi-exclamation-triangle" style="font-size: 32px; color: #ff6b6b;"></i><br/>Error loading PDF';
+                });
+
+                function renderPage(num) {
+                    pageRendering = true;
+                    
+                    pdfDoc.getPage(num).then(function(page) {
+                        const viewport = page.getViewport({scale: scale});
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+
+                        const renderContext = {
+                            canvasContext: ctx,
+                            viewport: viewport
+                        };
+                        
+                        const renderTask = page.render(renderContext);
+                        
+                        renderTask.promise.then(function() {
+                            pageRendering = false;
+                            if (pageNumPending !== null) {
+                                renderPage(pageNumPending);
+                                pageNumPending = null;
+                            }
+                        });
+                    });
+                    
+                    document.getElementById('page-num').textContent = num;
+                }
+
+                function queueRenderPage(num) {
+                    if (pageRendering) {
+                        pageNumPending = num;
+                    } else {
+                        renderPage(num);
+                    }
+                }
+
+                function onPrevPage() {
+                    if (pageNum <= 1) {
+                        return;
+                    }
+                    pageNum--;
+                    queueRenderPage(pageNum);
+                }
+
+                function onNextPage() {
+                    if (pageNum >= pdfDoc.numPages) {
+                        return;
+                    }
+                    pageNum++;
+                    queueRenderPage(pageNum);
+                }
+
+                function onZoomIn() {
+                    scale += 0.25;
+                    if (scale > 3) scale = 3;
+                    document.getElementById('zoom-level').textContent = Math.round(scale * 100) + '%';
+                    queueRenderPage(pageNum);
+                }
+
+                function onZoomOut() {
+                    scale -= 0.25;
+                    if (scale < 0.5) scale = 0.5;
+                    document.getElementById('zoom-level').textContent = Math.round(scale * 100) + '%';
+                    queueRenderPage(pageNum);
+                }
+
+                // Event listeners
+                document.getElementById('prev-page').addEventListener('click', onPrevPage);
+                document.getElementById('next-page').addEventListener('click', onNextPage);
+                document.getElementById('zoom-in').addEventListener('click', onZoomIn);
+                document.getElementById('zoom-out').addEventListener('click', onZoomOut);
+
+                // Keyboard navigation
+                document.addEventListener('keydown', function(e) {
+                    if (e.target.closest('#pdf-viewer-container')) {
+                        if (e.keyCode === 37 || e.keyCode === 38) { // Left or Up arrow
+                            onPrevPage();
+                        } else if (e.keyCode === 39 || e.keyCode === 40) { // Right or Down arrow
+                            onNextPage();
+                        }
+                    }
+                });
+
+                // Protection for PDF canvas
+                canvas.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+                
+                canvas.addEventListener('mousedown', function(e) {
+                    if (e.button === 2) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+                
+                canvas.style.userSelect = 'none';
+                canvas.style.webkitUserSelect = 'none';
+            }
+        }
+
+        // Enhanced content protection
+        (function() {
+            'use strict';
+            
+            // Disable right-click on protected content
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.closest('.protected-content') || 
+                    e.target.classList.contains('protected-image') ||
+                    e.target.id === 'pdf-canvas') {
+                    e.preventDefault();
+                    return false;
+                }
+            }, true);
+
+            // Prevent dragging of protected images
+            document.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('protected-image') || 
+                    e.target.id === 'pdf-canvas') {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // Disable keyboard shortcuts for saving/printing
+            document.addEventListener('keydown', function(e) {
+                if (document.querySelector('.protected-content')) {
+                    // Ctrl+S (Save)
+                    if (e.ctrlKey && e.keyCode === 83) {
+                        e.preventDefault();
+                        alert('Saving is disabled for this content.');
+                        return false;
+                    }
+                    // Ctrl+P (Print)
+                    if (e.ctrlKey && e.keyCode === 80) {
+                        e.preventDefault();
+                        alert('Printing is disabled for this content.');
+                        return false;
+                    }
+                }
+            });
+
+            // Disable text selection on protected content
+            const protectedElements = document.querySelectorAll('.protected-content, .protected-image, #pdf-canvas');
+            protectedElements.forEach(function(element) {
+                element.style.userSelect = 'none';
+                element.style.webkitUserSelect = 'none';
+                element.style.webkitTouchCallout = 'none';
+            });
+        })();
+
+        // Login Modal functions
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('loginModal');
+            if (event.target == modal) {
+                closeLoginModal();
+            }
+        }
+
+        // Close modal with Escape key (but not when viewing PDF)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !document.querySelector('#pdf-viewer-container')) {
+                closeLoginModal();
+            }
+        });
+    </script>
+        <script type="module"
+            src="https://cdn.jsdelivr.net/npm/altcha/dist/altcha.min.js"
+            async defer>
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const widget = document.getElementById('altcha-widget');
+            const loginBtn = document.getElementById('loginBtn');
+
+            widget.addEventListener('statechange', function (e) {
+                if (e.detail.state === 'verified') {
+                    loginBtn.disabled = false;
+                    loginBtn.style.background = 'linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%)';
+                    loginBtn.style.color = 'white';
+                    loginBtn.style.cursor = 'pointer';
+                    loginBtn.style.boxShadow = '0 4px 15px rgba(255, 154, 0, 0.3)';
+                    loginBtn.style.opacity = '1';
+                } else {
+                    loginBtn.disabled = true;
+                    loginBtn.style.background = 'linear-gradient(135deg, #cccccc 0%, #aaaaaa 100%)';
+                    loginBtn.style.color = '#666666';
+                    loginBtn.style.cursor = 'not-allowed';
+                    loginBtn.style.boxShadow = 'none';
+                    loginBtn.style.opacity = '0.6';
+                }
+            });
+        });
+    </script>
+}

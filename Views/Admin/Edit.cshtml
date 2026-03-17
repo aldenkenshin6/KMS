@@ -1,0 +1,224 @@
+@model KMS_Project.Models.User
+
+@section Style {
+    <link rel="stylesheet" href="~/css/admin-crud.css" />
+}
+
+<!-- Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2 class="sidebar-title">SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-header">
+            <h1><i class="bi bi-pencil-square"></i> Edit User</h1>
+            <div class="actions">
+                <a href="@Url.Action("Users", "Admin")" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Users
+                </a>
+            </div>
+        </div>
+
+                <!-- Success Message -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <!-- Edit Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">User Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="@Url.Action("EditUser", "Admin", new { id = Model.user_id })">
+                            @Html.AntiForgeryToken()
+
+                            <!-- User ID (Hidden) -->
+                            <input type="hidden" name="id" value="@Model.user_id" />
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label">
+                                    <i class="bi bi-person-fill"></i> Full Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" 
+                                        value="@Model.full_name" required maxlength="50">
+                                <div class="form-text">Enter the user's full name</div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope-fill"></i> Email Address <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                        value="@Model.email" required maxlength="50">
+                                <div class="form-text">Enter a valid email address</div>
+                            </div>
+
+                            <!-- Role -->
+                            <div class="mb-3">
+                                <label for="role_id" class="form-label">
+                                    <i class="bi bi-shield-fill"></i> Role <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="role_id" name="role_id" required>
+                                    @if (ViewBag.Roles != null)
+                                    {
+                                        @foreach (var role in ViewBag.Roles)
+                                        {
+                                            if (role.role_id == Model.role_id)
+                                            {
+                                                <option value="@role.role_id" selected>@role.role_name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@role.role_id">@role.role_name</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option value="@Model.role_id" selected>Current Role</option>
+                                    }
+                                </select>
+                                <div class="form-text">Select the user's role</div>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="mb-3">
+                                <label for="status" class="form-label">
+                                    <i class="bi bi-activity"></i> Status <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="status" name="status" required>
+                                    @if (Model.status == "Active")
+                                    {
+                                        <option value="Active" selected>Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive" selected>Inactive</option>
+                                    }
+                                </select>
+                                <div class="form-text">Active users can log in, Inactive users cannot</div>
+                            </div>
+
+                            <!-- Created Date (Read-only) -->
+                            <div class="mb-3">
+                                <label for="created_at" class="form-label">
+                                    <i class="bi bi-calendar-fill"></i> Created Date
+                                </label>
+                                <input type="text" class="form-control" id="created_at" 
+                                       value="@Model.created_at.ToString("MMM dd, yyyy")" disabled>
+                                <div class="form-text">Account creation date (cannot be changed)</div>
+                            </div>
+
+                            <!-- User ID (Read-only) -->
+                            <div class="mb-3">
+                                <label for="user_id_display" class="form-label">
+                                    <i class="bi bi-hash"></i> User ID
+                                </label>
+                                <input type="text" class="form-control" id="user_id_display" 
+                                       value="@Model.user_id" disabled>
+                                <div class="form-text">Unique identifier (cannot be changed)</div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Save Changes
+                                </button>
+                                <a href="@Url.Action("Users", "Admin")" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Additional Information Card -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Additional Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong><i class="bi bi-person-badge"></i> Current Role:</strong> 
+                                   <span class="badge bg-primary">@Model.Roles?.role_name</span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong><i class="bi bi-calendar-check"></i> Account Age:</strong> 
+                                   @((DateTime.Now - Model.created_at).Days) days
+                                </p>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mb-0" role="alert">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <strong>Note:</strong> Changing the user's role will affect their access permissions. 
+                            Setting status to "Inactive" will prevent the user from logging in.
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>

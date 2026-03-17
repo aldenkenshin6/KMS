@@ -1,0 +1,605 @@
+@model List<KMS_Project.Models.Knowledge_Item>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/admin-crud.css" />
+}
+
+<!-- Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="header-left">
+                <h1>Knowledge Items Management</h1>
+                <p class="header-subtitle">Manage all knowledge items and educational resources</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-outline" onclick="exportData()">
+                    <span class="btn-icon"><i class="bi bi-download"></i></span>
+                    Export
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <section class="stats-overview">
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e3f2fd;"><i class="bi bi-book-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Items</span>
+                    <span class="stat-value">@ViewBag.TotalItems</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e8f5e9;"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Published</span>
+                    <span class="stat-value">@ViewBag.PublishedItems</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #fff3e0;"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Draft</span>
+                    <span class="stat-value">@ViewBag.DraftItems</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #ffebee;"><i class="bi bi-download"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Downloads</span>
+                    <span class="stat-value">@ViewBag.TotalDownloads</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Bar -->
+        <section class="filter-section">
+            <div class="search-box">
+                <span class="search-icon"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" placeholder="Search knowledge items..." class="search-input" oninput="handleSearchInput()" onkeypress="handleSearchEnter(event)">
+            </div>
+            <div class="filter-controls">
+                <select class="filter-select" id="categoryFilter" onchange="applyFilters()">
+                    <option value="">All Categories</option>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var category in ViewBag.Categories)
+                        {
+                            <option value="@category.category_name">@category.category_name</option>
+                        }
+                    }
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+                    <option value="">All Status</option>
+                    <option value="Published">Published</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Archived">Archived</option>
+                </select>
+                <select class="filter-select" id="authorFilter" onchange="applyFilters()">
+                    <option value="">All Authors</option>
+                    @if (ViewBag.Authors != null)
+                    {
+                        foreach (var author in ViewBag.Authors)
+                        {
+                            <option value="@author.full_name">@author.full_name</option>
+                        }
+                    }
+                </select>
+                <select class="filter-select" id="pageSizeSelector" onchange="changePageSize(this.value)">
+                    <option value="10" selected>10 per page</option>
+                    <option value="25">25 per page</option>
+                    <option value="50">50 per page</option>
+                    <option value="100">100 per page</option>
+                </select>
+                <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn-reset" onclick="resetFilters()">Reset</button>
+            </div>
+        </section>
+
+        <!-- Knowledge Items Table -->
+        <section class="table-section">
+            <div class="table-header">
+                <h2>Knowledge Items List</h2>
+                <div class="view-options">
+                    <button class="view-btn active" data-view="table">
+                        <span><i class="bi bi-table"></i></span> Table
+                    </button>
+                    <button class="view-btn" data-view="grid">
+                        <span><i class="bi bi-grid-3x3"></i></span> Grid
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll"></th>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Author</th>
+                            <th>Status</th>
+                            <th>Downloads</th>
+                            <th>Views</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            var downloadCounts = ViewBag.DownloadCounts as Dictionary<int, int>;
+                            var counter = 1;
+                            foreach (var item in Model)
+                            {
+                                var authorName = item.Users?.full_name ?? "Unknown";
+                                var authorInitials = string.Join("", authorName.Split(' ').Select(n => n.Length > 0 ? n[0].ToString().ToUpper() : ""));
+                                if (authorInitials.Length > 2) authorInitials = authorInitials.Substring(0, 2);
+                                
+                                var categoryName = item.Category?.category_name ?? "Uncategorized";
+                                var categoryBadge = categoryName.ToLower() switch
+                                {
+                                    "programming" => "badge-primary",
+                                    "design" => "badge-info",
+                                    "data science" => "badge-success",
+                                    "business" => "badge-secondary",
+                                    "marketing" => "badge-warning",
+                                    _ => "badge-primary"
+                                };
+                                
+                                var statusClass = item.status?.ToLower() switch
+                                {
+                                    "published" => "status-published",
+                                    "draft" => "status-draft",
+                                    "archived" => "status-archived",
+                                    _ => "status-draft"
+                                };
+                                
+                                var icon = categoryName.ToLower() switch
+                                {
+                                    "programming" => "bi-laptop",
+                                    "design" => "bi-palette",
+                                    "data science" => "bi-file-earmark-text",
+                                    "business" => "bi-briefcase",
+                                    "marketing" => "bi-bullseye",
+                                    _ => "bi-file-earmark-text"
+                                };
+                                
+                                var downloadCount = 0;
+                                if (downloadCounts != null && downloadCounts.ContainsKey(item.knowledge_id))
+                                {
+                                    downloadCount = downloadCounts[item.knowledge_id];
+                                }
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td><strong>#@counter.ToString("D3")</strong></td>
+                                    <td>
+                                        <div class="item-title">
+                                            <span class="item-icon"><i class="bi @icon"></i></span>
+                                            <div>
+                                                <span class="title-text">@item.title</span>
+                                                <span class="title-subtitle">@item.description</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge @categoryBadge">@categoryName</span></td>
+                                    <td>
+                                        <div class="author-cell">
+                                            <div class="author-avatar">@authorInitials</div>
+                                            <span>@authorName</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge @statusClass">@item.status</span></td>
+                                    <td><span class="metric-value">@downloadCount</span></td>
+                                    <td><span class="metric-value">-</span></td>
+                                    <td>@item.created_at.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-action btn-view" title="View" onclick="openViewModal(@item.knowledge_id)">
+                                                <span><i class="bi bi-eye"></i></span>
+                                            </button>
+                                            <button class="btn-action btn-edit" title="Edit" onclick="openEditModal(@item.knowledge_id)">
+                                                <span><i class="bi bi-pencil-square"></i></span>
+                                            </button>
+                                            <button class="btn-action btn-delete" title="Archive" onclick="openArchiveModal(@item.knowledge_id, '@item.title')">
+                                                <span><i class="bi bi-archive"></i></span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 2rem;">
+                                    <p>No knowledge items found.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions">
+                <button class="btn-bulk" onclick="bulkPublish()">
+                    <span><i class="bi bi-check-circle-fill"></i></span> Publish Selected
+                </button>
+                <button class="btn-bulk" onclick="bulkArchive()">
+                    <span><i class="bi bi-archive-fill"></i></span> Archive Selected
+                </button>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-container">
+                <div class="pagination-info" id="paginationInfo">
+                    Showing <span id="startItem">1</span> to <span id="endItem">10</span> of <span id="totalItems">0</span> entries
+                </div>
+                <div class="pagination-controls">
+                    <div class="items-per-page">
+                        <label>Rows per page:</label>
+                        <select id="pageSizeSelector" onchange="changePageSize(this.value)">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <div class="pagination"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Archive Confirmation Modal -->
+<div id="archiveModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Confirm Archive</h2>
+            <button class="modal-close" onclick="closeArchiveModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to archive <strong id="archiveItemName"></strong>?</p>
+            <p class="warning-text">⚠️ This item will be moved to archived status.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeArchiveModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmArchive()">Archive</button>
+        </div>
+    </div>
+</div>
+
+<!-- View Knowledge Modal -->
+<div id="viewModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+            <h2><i class="bi bi-eye-fill"></i> Knowledge Item Details</h2>
+            <button class="modal-close" onclick="closeViewModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+            <div class="knowledge-details">
+                <div class="detail-section">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 20px;"><i class="bi bi-info-circle"></i> Basic Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Title:</label>
+                            <p id="view_title" style="font-size: 18px; font-weight: 600; margin: 0;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Category:</label>
+                            <p id="view_category" style="margin: 0;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Status:</label>
+                            <span id="view_status" class="status-badge"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" style="margin-top: 25px;">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-file-text"></i> Description</h3>
+                    <p id="view_description" style="color: #555; line-height: 1.6;"></p>
+                </div>
+
+                <div class="detail-section" style="margin-top: 25px;">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-person"></i> Author Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Author:</label>
+                            <p id="view_author" style="margin: 0;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Email:</label>
+                            <p id="view_author_email" style="margin: 0; color: #ff9a00;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" style="margin-top: 25px;">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-graph-up"></i> Statistics</h3>
+                    <div class="detail-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="stat-card-mini" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <div style="font-size: 12px; opacity: 0.9;">Downloads</div>
+                            <div id="view_downloads" style="font-size: 24px; font-weight: 700; margin-top: 5px;">0</div>
+                        </div>
+                        <div class="stat-card-mini" style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <div style="font-size: 12px; opacity: 0.9;">Created Date</div>
+                            <div id="view_created" style="font-size: 14px; font-weight: 600; margin-top: 5px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Knowledge Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+            <h2><i class="bi bi-pencil-square"></i> Edit Knowledge Item</h2>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+            <form id="editKnowledgeForm" onsubmit="handleEditKnowledge(event)">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="edit_knowledge_id" name="knowledge_id">
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_title" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-card-heading"></i> Title <span style="color: red;">*</span>
+                    </label>
+                    <input type="text" id="edit_title" name="title" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;" placeholder="Enter knowledge item title">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_category_id" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-folder"></i> Category <span style="color: red;">*</span>
+                    </label>
+                    <select id="edit_category_id" name="category_id" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                        <option value="">Select Category</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.category_id">@category.category_name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_status" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-toggle-on"></i> Status <span style="color: red;">*</span>
+                    </label>
+                    <select id="edit_status" name="status" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                        <option value="Draft">Draft</option>
+                        <option value="Published">Published</option>
+                        <option value="Archived">Archived</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_description" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-text-paragraph"></i> Description
+                    </label>
+                    <textarea id="edit_description" name="description" rows="5" class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; resize: vertical;" placeholder="Enter a brief description"></textarea>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" id="editSubmitBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); border: none; padding: 12px 30px; color: white; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        <i class="bi bi-check-circle"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-knowledge.js"></script>
+    <script>
+        // View Modal Functions
+        async function openViewModal(knowledgeId) {
+            try {
+                const response = await fetch(`@Url.Action("Details", "Admin")?id=${knowledgeId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    
+                    // Populate view modal
+                    document.getElementById('view_title').textContent = data.title || 'N/A';
+                    document.getElementById('view_category').textContent = data.category_name || 'N/A';
+                    document.getElementById('view_description').textContent = data.description || 'No description available';
+                    document.getElementById('view_author').textContent = data.author_name || 'Unknown';
+                    document.getElementById('view_author_email').textContent = data.author_email || 'N/A';
+                    document.getElementById('view_downloads').textContent = data.download_count || '0';
+                    document.getElementById('view_created').textContent = data.created_at || 'N/A';
+
+                    // Set status badge
+                    const statusBadge = document.getElementById('view_status');
+                    statusBadge.textContent = data.status || 'Draft';
+                    statusBadge.className = 'status-badge ';
+                    if (data.status === 'Published') {
+                        statusBadge.className += 'status-published';
+                    } else if (data.status === 'Archived') {
+                        statusBadge.className += 'status-archived';
+                    } else {
+                        statusBadge.className += 'status-draft';
+                    }
+
+                    // Show modal
+                    document.getElementById('viewModal').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading knowledge details');
+            }
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Edit Modal Functions
+        async function openEditModal(knowledgeId) {
+            try {
+                const response = await fetch(`@Url.Action("Details", "Admin")?id=${knowledgeId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    
+                    // Populate edit form
+                    document.getElementById('edit_knowledge_id').value = data.knowledge_id;
+                    document.getElementById('edit_title').value = data.title || '';
+                    document.getElementById('edit_category_id').value = data.category_id || '';
+                    document.getElementById('edit_status').value = data.status || 'Draft';
+                    document.getElementById('edit_description').value = data.description || '';
+
+                    // Show modal
+                    document.getElementById('editModal').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading knowledge details');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('editKnowledgeForm').reset();
+        }
+
+        async function handleEditKnowledge(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('editSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch('@Url.Action("UpdateKnowledge", "Admin")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    closeEditModal();
+                    // Reload page to show updated data
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while updating knowledge item');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Save Changes';
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const viewModal = document.getElementById('viewModal');
+            const editModal = document.getElementById('editModal');
+            const archiveModal = document.getElementById('archiveModal');
+            
+            if (event.target == viewModal) {
+                closeViewModal();
+            } else if (event.target == editModal) {
+                closeEditModal();
+            } else if (event.target == archiveModal) {
+                closeArchiveModal();
+            }
+        }
+    </script>
+}

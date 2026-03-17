@@ -1,0 +1,243 @@
+@model IEnumerable<KMS_Project.Models.Lesson_Learned>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/content-manager.css" />
+}
+
+<!-- Content Manager Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="manager-label">Content Manager</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("ReviewQueue", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-clipboard-check-fill"></i></span>
+                <span class="nav-text">Review Queue</span>
+            </a>
+            <a href="@Url.Action("Course", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-collection-fill"></i></span>
+                <span class="nav-text">All Content</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "ContentManager")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Archived_Content", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Content</span>
+            </a>
+            <a href="@Url.Action("Archived_BestPractices", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Best Practices</span>
+            </a>
+            <a href="@Url.Action("Archived_LessonsLearned", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Analytics", "ContentManager")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer; width:100%; text-align:left;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Lessons Learned Management</h1>
+                <p class="header-subtitle">Review and manage community lessons learned</p>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <span class="user-name">Content Manager</span>
+                    <div class="user-avatar">CM</div>
+                </div>
+            </div>
+        </header>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger" style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Search and Filter Bar -->
+        <section class="filter-section" style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <form method="get" asp-action="Lessons_Learned" asp-controller="ContentManager">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="search-box" style="position: relative;">
+                            <span class="search-icon" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #999;">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" 
+                                   name="search" 
+                                   class="form-control" 
+                                   placeholder="Search by title or description..." 
+                                   value="@ViewBag.SearchTerm"
+                                   style="padding-left: 45px; border-radius: 8px; border: 2px solid #e0e0e0;">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select" style="border-radius: 8px; border: 2px solid #e0e0e0;">
+                            <option value="">All Statuses</option>
+                            <option value="Active" selected="@(ViewBag.SelectedStatus == "Active")">Active</option>
+                            <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Pending</option>
+                            <option value="Archive" selected="@(ViewBag.SelectedStatus == "Archive")">Archived</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100" style="background: linear-gradient(135deg, #ff9a00, #ff6b00); border: none; border-radius: 8px; padding: 10px;">
+                            <i class="bi bi-funnel-fill"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Lessons Learned Cards -->
+        <section class="content-section">
+            @if (Model != null && Model.Any())
+            {
+                <div class="content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 24px;">
+                    @foreach (var lesson in Model)
+                    {
+                        <div class="content-card" style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; transition: all 0.3s ease; border-left: 4px solid @(lesson.status == "Active" ? "#28a745" : lesson.status == "Pending" ? "#ffc107" : "#6c757d");">
+                            <div class="card-header" style="padding: 20px 24px; border-bottom: 1px solid #e0e0e0;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h3 class="card-title" style="color: #ff6b00; font-size: 1.2rem; font-weight: 600; margin: 0; flex: 1;">
+                                        @lesson.title
+                                    </h3>
+                                    <span class="badge" style="background: @(lesson.status == "Active" ? "#28a745" : lesson.status == "Pending" ? "#ffc107" : "#6c757d"); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; margin-left: 10px;">
+                                        @lesson.status
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="card-body" style="padding: 20px 24px;">
+                                <p class="card-text" style="color: #555; line-height: 1.6; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                    @lesson.description
+                                </p>
+
+                                <div class="lesson-meta" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: #666; margin-bottom: 15px;">
+                                    @if (lesson.Bookmark?.Knowledge_Item != null)
+                                    {
+                                        <div>
+                                            <i class="bi bi-book-fill" style="color: #ff6b00;"></i>
+                                            <strong>Related to:</strong> @lesson.Bookmark.Knowledge_Item.title
+                                        </div>
+                                    }
+                                    <div>
+                                        <i class="bi bi-person-fill" style="color: #ff6b00;"></i>
+                                        <strong>Created by:</strong> @(lesson.CreatedBy?.full_name ?? "Unknown")
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer" style="padding: 15px 24px; background: #f8f9fa; border-top: 1px solid #e0e0e0;">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    @if (lesson.status != "Archive")
+                                    {
+                                        <form method="post" asp-action="ArchiveLessonLearned" asp-controller="ContentManager" style="display: inline;" onsubmit="return confirm('Are you sure you want to archive this lesson learned?');">
+                                            <input type="hidden" name="id" value="@lesson.lesson_id" />
+                                            <button type="submit" class="btn btn-warning btn-sm" style="background: #ffc107; border: none; color: #000; padding: 8px 16px; border-radius: 6px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                                                <i class="bi bi-archive-fill"></i>
+                                                Archive
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge" style="background: #6c757d; color: white; padding: 8px 16px; border-radius: 6px;">
+                                            <i class="bi bi-archive-fill"></i> Archived
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <!-- Empty State -->
+                <div class="empty-state" style="text-align: center; padding: 80px 20px;">
+                    <div style="font-size: 5rem; color: #ddd; margin-bottom: 20px;">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+                    <h3 style="color: #666; margin-bottom: 10px; font-size: 1.5rem;">No Lessons Learned Found</h3>
+                    <p style="color: #999; font-size: 1rem;">
+                        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm) || !string.IsNullOrEmpty(ViewBag.SelectedStatus))
+                        {
+                            <span>No lessons learned match your search criteria. Try adjusting your filters.</span>
+                        }
+                        else
+                        {
+                            <span>There are currently no lessons learned to manage.</span>
+                        }
+                    </p>
+                </div>
+            }
+        </section>
+    </main>
+</div>
+
+<style>
+    .content-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12) !important;
+    }
+
+    .btn-warning:hover {
+        background: #e0a800 !important;
+        transform: translateY(-1px);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #ff6b00 !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.25) !important;
+    }
+
+    @@media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>

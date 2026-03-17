@@ -1,0 +1,489 @@
+@model KMS_Project.Models.Data_Binding.StudentDashboardViewModel
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-dashboard.css" />
+}
+@inject KMS_Project.Services.Sessions.Session session;
+
+@{
+    string name = session.FullName ?? "";
+
+    string initials = "";
+
+    if (!string.IsNullOrEmpty(name) && name.Contains(","))
+    {
+        var parts = name.Split(',');
+        var lastName = parts[0].Trim();
+        var firstName = parts[1].Trim();
+
+        initials = $"{lastName[0]}{firstName[0]}";
+    }
+}
+
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Welcome Back, Student!</h1>
+                <p class="header-subtitle">Continue your learning journey today</p>
+            </div>
+            
+            
+
+            <div class="header-right">
+                <!-- Notification Bell -->
+                <div class="notification-container">
+                    <button class="notification-bell" id="notificationBell">
+                        <i class="bi bi-bell-fill"></i>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                    </button>
+                    
+                    <!-- Notification Dropdown -->
+                    <div class="notification-dropdown" id="notificationDropdown" style="display: none;">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-all-read" id="markAllRead" title="Mark all as read">
+                                <i class="bi bi-check-all"></i>
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be loaded here via JavaScript -->
+                            <div class="notification-loading">
+                                <i class="bi bi-arrow-clockwise spin"></i>
+                                Loading notifications...
+                            </div>
+                        </div>
+                        <div class="notification-footer">
+                            <a href="#" class="view-all-notifications">View All Notifications</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-profile">
+                    <span class="user-name">@session.FullName</span>
+                    <div class="user-avatar">@initials</div>
+                </div>
+            </div>
+        </header>
+
+
+
+        <!-- Quick Stats -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+                        <span><i class="bi bi-bookmark-fill"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Bookmarks</h3>
+                        <p class="stat-number">@Model.BookmarkCount</p>
+                        <span class="stat-change">Saved resources</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1200">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <span><i class="bi bi-download"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Downloads</h3>
+                        <p class="stat-number">@Model.DownloadCount</p>
+                        <span class="stat-change">Total files</span>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-duration="1400">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                        <span><i class="bi bi-activity"></i></span>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Activities</h3>
+                        <p class="stat-number">@Model.ActivityCount</p>
+                        <span class="stat-change">Recent actions</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Continue Learning & Quick Access -->
+        <section class="content-grid">
+            <!-- Recent Knowledge Items -->
+            <div class="content-card continue-learning" data-aos="fade-right" data-aos-duration="1000">
+                <h2 class="card-title">Recent Study Materials</h2>
+                <div class="course-list">
+                    @if (Model.RecentKnowledgeItems != null && Model.RecentKnowledgeItems.Any())
+                    {
+                        foreach (var item in Model.RecentKnowledgeItems)
+                        {
+                            <div class="course-item">
+                                <div class="course-icon"><i class="bi bi-file-earmark-text"></i></div>
+                                <div class="course-info">
+                                    <h4>@item.title</h4>
+                                    <p class="course-progress-text">@item.content_type • @(item.Category?.category_name ?? "N/A")</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color: #999; padding: 20px; text-align: center;">No recent study materials found.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Access -->
+            <div class="content-card quick-access" data-aos="fade-left" data-aos-duration="1000">
+                <h2 class="card-title">Quick Access</h2>
+                <div class="quick-links">
+                    <a href="#" class="quick-link-item">
+                        <span class="quick-icon"><i class="bi bi-search"></i></span>
+                        <div class="quick-text">
+                            <h4>Search Materials</h4>
+                            <p>Find study resources</p>
+                        </div>
+                    </a>
+                    <a href="#" class="quick-link-item">
+                        <span class="quick-icon"><i class="bi bi-journal-text"></i></span>
+                        <div class="quick-text">
+                            <h4>Study Guides</h4>
+                            <p>Browse by subject</p>
+                        </div>
+                    </a>
+                    <a href="#" class="quick-link-item">
+                        <span class="quick-icon"><i class="bi bi-people-fill"></i></span>
+                        <div class="quick-text">
+                            <h4>Study Groups</h4>
+                            <p>Collaborate with peers</p>
+                        </div>
+                    </a>
+                    <a href="#" class="quick-link-item">
+                        <span class="quick-icon"><i class="bi bi-question-circle-fill"></i></span>
+                        <div class="quick-text">
+                            <h4>Ask Teacher</h4>
+                            <p>Get help</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Activity & Recommended -->
+        <section class="content-grid">
+            <!-- Recent Activity -->
+            <div class="content-card recent-activity" data-aos="fade-right" data-aos-duration="1000">
+                <h2 class="card-title">Recent Activity</h2>
+                <div class="activity-list">
+                    @if (Model.RecentActivities != null && Model.RecentActivities.Any())
+                    {
+                        foreach (var activity in Model.RecentActivities)
+                        {
+                            var iconClass = "bi-activity";
+                            var bgColor = "#2196F3";
+                            var actionText = activity.action?.ToLower() ?? "";
+                            
+                            if (actionText.Contains("download"))
+                            {
+                                iconClass = "bi-download";
+                                bgColor = "#ff9a00";
+                            }
+                            else if (actionText.Contains("bookmark"))
+                            {
+                                iconClass = "bi-bookmark-fill";
+                                bgColor = "#2196F3";
+                            }
+                            else if (actionText.Contains("view"))
+                            {
+                                iconClass = "bi-eye-fill";
+                                bgColor = "#9C27B0";
+                            }
+                            else if (actionText.Contains("complete"))
+                            {
+                                iconClass = "bi-check-circle-fill";
+                                bgColor = "#4CAF50";
+                            }
+                            
+                            var timeAgo = DateTime.Now - activity.log_date;
+                            var timeText = timeAgo.TotalHours < 1 ? $"{(int)timeAgo.TotalMinutes} minutes ago" :
+                                            timeAgo.TotalHours < 24 ? $"{(int)timeAgo.TotalHours} hours ago" :
+                                            $"{(int)timeAgo.TotalDays} days ago";
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: @bgColor;"><i class="bi @iconClass"></i></div>
+                                <div class="activity-details">
+                                    <p class="activity-text">@activity.action</p>
+                                    <span class="activity-time">@timeText</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color: #999; padding: 20px; text-align: center;">No recent activities found.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Study Tips & Learning Resources -->
+            <div class="content-card recommended" data-aos="fade-left" data-aos-duration="1000">
+                <h2 class="card-title">Study Tips & Resources</h2>
+                <div class="recommended-list">
+                    @if ((Model.BestPractices != null && Model.BestPractices.Any()) || (Model.LessonsLearned != null && Model.LessonsLearned.Any()))
+                    {
+                        @foreach (var practice in Model.BestPractices?.Take(2) ?? Enumerable.Empty<Best_Practice>())
+                        {
+                            <div class="recommended-item">
+                                <div class="recommended-thumb"><i class="bi bi-star-fill"></i></div>
+                                <div class="recommended-info">
+                                    <h4>@practice.title</h4>
+                                    <p class="recommended-meta">Best Practice • @(practice.applicability_level ?? "General")</p>
+                                </div>
+                            </div>
+                        }
+                        @foreach (var lesson in Model.LessonsLearned?.Take(1) ?? Enumerable.Empty<Lesson_Learned>())
+                        {
+                            <div class="recommended-item">
+                                <div class="recommended-thumb"><i class="bi bi-lightbulb-fill"></i></div>
+                                <div class="recommended-info">
+                                    <h4>@lesson.title</h4>
+                                    <p class="recommended-meta">Lesson Learned • @(lesson.related_project ?? "Study")</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color: #999; padding: 20px; text-align: center;">No study tips available.</p>
+                    }
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+</div>
+
+@section Scripts {
+<script>
+    // Notification System
+    document.addEventListener('DOMContentLoaded', function() {
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationList = document.getElementById('notificationList');
+        const markAllRead = document.getElementById('markAllRead');
+
+        // Load unread count on page load
+        loadUnreadCount();
+
+        // Toggle notification dropdown
+        notificationBell.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isVisible = notificationDropdown.style.display !== 'none';
+            
+            if (isVisible) {
+                notificationDropdown.style.display = 'none';
+            } else {
+                notificationDropdown.style.display = 'block';
+                loadNotifications();
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.notification-container')) {
+                notificationDropdown.style.display = 'none';
+            }
+        });
+
+        // Mark all as read button
+        markAllRead.addEventListener('click', function() {
+            markAllNotificationsAsRead();
+        });
+
+        // Load unread notification count
+        function loadUnreadCount() {
+            fetch('@Url.Action("GetUnreadCount", "Student")')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.count > 0) {
+                        notificationBadge.textContent = data.count;
+                        notificationBadge.style.display = 'flex';
+                    } else {
+                        notificationBadge.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error loading unread count:', error));
+        }
+
+        // Load notifications
+        function loadNotifications() {
+            notificationList.innerHTML = '<div class="notification-loading"><i class="bi bi-arrow-clockwise spin"></i> Loading notifications...</div>';
+
+            fetch('@Url.Action("GetNotifications", "Student")')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.notifications && data.notifications.length > 0) {
+                        displayNotifications(data.notifications);
+                    } else {
+                        notificationList.innerHTML = '<div class="notification-empty"><i class="bi bi-bell-slash"></i><p>No notifications yet</p></div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                    notificationList.innerHTML = '<div class="notification-error"><i class="bi bi-exclamation-triangle"></i><p>Failed to load notifications</p></div>';
+                });
+        }
+
+        // Display notifications in the dropdown
+        function displayNotifications(notifications) {
+            let html = '';
+            
+            notifications.forEach(notification => {
+                const readClass = notification.is_read ? 'read' : 'unread';
+                const typeIcon = getNotificationIcon(notification.type);
+                
+                html += `
+                    <div class="notification-item ${readClass}" data-id="${notification.notification_id}">
+                        <div class="notification-icon ${notification.type.toLowerCase()}">
+                            <i class="bi ${typeIcon}"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h4 class="notification-title">${notification.title}</h4>
+                            <p class="notification-message">${notification.message}</p>
+                            <span class="notification-time">${notification.created_at}</span>
+                        </div>
+                        ${!notification.is_read ? '<button class="mark-read-btn" onclick="markNotificationAsRead(' + notification.notification_id + ')"><i class="bi bi-check"></i></button>' : ''}
+                    </div>
+                `;
+            });
+            
+            notificationList.innerHTML = html;
+        }
+
+        // Get icon based on notification type
+        function getNotificationIcon(type) {
+            const icons = {
+                'Archive': 'bi-archive-fill',
+                'Update': 'bi-pencil-fill',
+                'Delete': 'bi-trash-fill',
+                'Info': 'bi-info-circle-fill'
+            };
+            return icons[type] || 'bi-bell-fill';
+        }
+
+        // Mark notification as read
+        window.markNotificationAsRead = function(notificationId) {
+            fetch('@Url.Action("MarkNotificationAsRead", "Student")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ notificationId: notificationId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadUnreadCount();
+                    loadNotifications();
+                }
+            })
+            .catch(error => console.error('Error marking notification as read:', error));
+        };
+
+        // Mark all notifications as read
+        function markAllNotificationsAsRead() {
+            fetch('@Url.Action("MarkAllNotificationsAsRead", "Student")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadUnreadCount();
+                    loadNotifications();
+                }
+            })
+            .catch(error => console.error('Error marking all notifications as read:', error));
+        }
+
+        // Refresh unread count every 30 seconds
+        setInterval(loadUnreadCount, 30000);
+    });
+
+    // Spin animation for loading icon
+    const style = document.createElement('style');
+    style.textContent = `
+        @@keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+}

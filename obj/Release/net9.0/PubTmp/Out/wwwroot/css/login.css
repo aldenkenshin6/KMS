@@ -1,0 +1,62 @@
+    .login-form-container input[type="email"]:focus,
+    .login-form-container input[type="password"]:focus,
+    .login-form-container input[type="text"]:focus {
+        outline: none;
+        border-color: orange;
+        box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
+    }
+    
+    .login-form-container button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 154, 0, 0.4);
+    }
+    
+    .login-form-container a:hover {
+        color: #ff6b00;
+    }
+
+    main{
+        display: flex;
+        justify-content: space-around;
+        /* background: linear-gradient(135deg, #ffe5cc 0%, #ffd4a8 25%, #ffb366 75%, #ffa64d 100%); */
+        background: linear-gradient(135deg, #ffb84d 0%, #ff8c00 100%);
+        min-height: 100vh;
+    }
+
+    .container-form {
+        display: flex;
+        align-items: center;
+        gap: 50px;
+    }
+
+    .container-friends {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .divider-vertical {
+        border: #333 1px solid;
+        height: 500px;
+        justify-content: center;
+        align-self: center;
+        border-radius: 10px;
+    }
+
+    .container-text h2{
+        font-size: 45px;
+        color: #000;
+        margin-bottom: 10px;
+    }
+
+    .container-text p{
+        font-size: 18px;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    /* Friends Section */
+.friends-illustration {
+    width: 550px;
+    height: auto;
+}
+

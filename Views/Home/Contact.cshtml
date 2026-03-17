@@ -1,0 +1,167 @@
+@section Style {
+    <link href="/css/contact.css" rel="stylesheet" />
+}
+
+
+<!-- Sticky Header -->
+<div class="Container">
+    <div class="Container-sa-header-with-Logo">
+        <img src="/assets/Logo/Logo.png" class="Logo" alt="Logo-SharpenKnow">
+        <h1>SharpenKnow</h1>
+    </div>
+    <div class="nav">
+        <a href="@Url.Action("Index", "Home")">Home</a>
+        <a href="@Url.Action("Browse_Knowledge", "Home")">Browse Knowledge</a>
+        <a href="@Url.Action("Contact", "Home")">Contact</a>
+        <a href="@Url.Action("About", "Home")">About us</a>
+        <a href="@Url.Action("Login", "Auth")" class="Ask-Now">Login</a>
+    </div>
+</div>
+
+
+<!-- Main -->
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h2>Get In Touch With Us</h2>
+            <p>We're here to help you with any questions or concerns</p>
+        </div>
+    </section>
+
+    <!-- Contact Information Cards -->
+    <section class="quick-access">
+        <h2 class="section-title" data-aos="fade-up" data-aos-duration="1500" >Contact Information</h2>
+        <div class="cards-container">
+            <div class="card" data-aos="fade-up" data-aos-duration="1500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-envelope-fill"></i></div>
+                <h3>Email Us</h3>
+                <p>support@sharpenknow.com</p>
+                <a href="mailto:support@sharpenknow.com" class="card-link">Send Email</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-telephone-fill"></i></div>
+                <h3>Call Us</h3>
+                <p>+63 (969) 186 3683</p>
+                <a href="tel:+639691863683" class="card-link">Call Now</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="2500" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                <h3>Visit Us</h3>
+                <p>123 Education Street, Learning City, LC 12345</p>
+                <a href="#" class="card-link">Get Directions</a>
+            </div>
+            <div class="card" data-aos="fade-up" data-aos-duration="3000" data-aos-offset="400">
+                <div class="card-icon"><i class="bi bi-clock-fill"></i></div>
+                <h3>Office Hours</h3>
+                <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                <a href="#" class="card-link">View Schedule</a>
+                <div id="search-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="recent-activity">
+        <h2 class="section-title">Send Us A Message</h2>
+        <div class="activity-container">
+            <form class="contact-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" placeholder="What is this about?" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="6" placeholder="Tell us how we can help you..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="resources-section">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="resources-grid">
+            <div class="resource-card">
+                <div class="resource-content">
+                    <h3>How do I access my courses?</h3>
+                    <p>Log in to your account and navigate to the "My Courses" section from the dashboard.</p>
+                    <span class="resource-tag">Account</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <div class="resource-content">
+                    <h3>Can I share resources with others?</h3>
+                    <p>Yes! Use the share button on any resource to collaborate with your study groups.</p>
+                    <span class="resource-tag">Sharing</span>
+                </div>
+            </div>
+            <div class="resource-card">
+                <div class="resource-content">
+                    <h3>How do I reset my password?</h3>
+                    <p>Click on "Forgot Password" at the login page and follow the instructions sent to your email.</p>
+                    <span class="resource-tag">Security</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Need Immediate Assistance?</h2>
+            <p>Our support team is available to help you resolve any issues quickly</p>
+            <a href="#search-bar" class="cta-button">Contact Support</a>
+        </div>
+    </section>
+</main>
+
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>SharpenKnow</h3>
+            <p>Empowering students with accessible knowledge management</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                <li><a href="#">Resources</a></li>
+                <li><a href="#">Study Groups</a></li>
+                <li><a href="#">Help Center</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="@Url.Action("Contact", "Home")">Contact Us</a></li>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Connect</h4>
+            <div class="social-links">
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 SharpenKnow. All rights reserved.</p>
+    </div>
+</footer>
+

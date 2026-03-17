@@ -1,0 +1,538 @@
+@model IEnumerable<KMS_Project.Models.Lesson_Learned>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/student-dashboard.css" />
+}
+
+<!-- Student Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2>SharpenKnow</h2>
+            <p class="student-label">Student Portal</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-house-fill"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Course", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">My Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Bookmarks", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-bookmark-fill"></i></span>
+                <span class="nav-text">Bookmarks</span>
+            </a>
+            <a href="@Url.Action("Downloads", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-download"></i></span>
+                <span class="nav-text">Downloads</span>
+            </a>
+            <a href="@Url.Action("Browse_Knowledge", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-search"></i></span>
+                <span class="nav-text">Browse Resources</span>
+            </a>
+            <a href="@Url.Action("Lessons_Learned", "Student")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("Best_Practices", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("ViewPolicies", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("Subscriptions", "Student")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-credit-card-fill"></i></span>
+                <span class="nav-text">Subscription</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="bi bi-lightbulb-fill" style="color: #ff9a00;"></i> Lessons Learned</h1>
+                <p class="header-subtitle">Document and share your learning experiences</p>
+            </div>
+            <div class="header-right">
+                <button class="btn-primary" onclick="openLessonModal()" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(255, 154, 0, 0.3);">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Add New Lesson</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" style="margin-bottom: 20px; padding: 15px 20px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 10px; color: #155724; display: flex; align-items: center; gap: 10px;">
+                <i class="bi bi-check-circle-fill" style="font-size: 20px;"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" style="margin-bottom: 20px; padding: 15px 20px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 10px; color: #721c24; display: flex; align-items: center; gap: 10px;">
+                <i class="bi bi-exclamation-circle-fill" style="font-size: 20px;"></i>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+
+        <!-- Search and Filter Section -->
+        <section class="filters-section" style="background: white; padding: 20px 30px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); margin-bottom: 30px;">
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <div style="position: relative;">
+                        <i class="bi bi-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #999; font-size: 18px;"></i>
+                        <input type="text" id="searchInput" placeholder="Search lessons by title, project, or description..." style="width: 100%; padding: 12px 15px 12px 45px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: all 0.3s;">
+                    </div>
+                </div>
+                <div>
+                    <select id="sortBy" style="padding: 12px 20px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; cursor: pointer; background: white;">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lessons Grid -->
+        <section class="lessons-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px;">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var lesson in Model)
+                {
+                    <div class="lesson-card" style="background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); transition: all 0.3s; border-left: 4px solid #ff9a00; cursor: pointer; position: relative;">
+                        <!-- Card Header -->
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                    <i class="bi bi-lightbulb" style="font-size: 24px; color: #ff9a00;"></i>
+                                    <h3 style="font-size: 20px; color: #333; margin: 0; font-weight: 600;">@lesson.title</h3>
+                                </div>
+                            </div>
+                            <div class="dropdown" style="position: relative;">
+                                <button onclick="toggleDropdown(@lesson.lesson_id)" style="background: none; border: none; cursor: pointer; padding: 5px; color: #666; font-size: 20px;">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <div id="dropdown-@lesson.lesson_id" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 30px; background: white; border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-width: 150px; z-index: 100;">
+                                    <a href="#" onclick="viewLesson(@lesson.lesson_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #333; text-decoration: none; border-bottom: 1px solid #f0f0f0;">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    <a href="#" onclick="editLesson(@lesson.lesson_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #333; text-decoration: none; border-bottom: 1px solid #f0f0f0;">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <a href="#" onclick="deleteLesson(@lesson.lesson_id); return false;" style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #dc3545; text-decoration: none;">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <p style="color: #666; font-size: 15px; line-height: 1.6; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                            @lesson.description
+                        </p>
+
+                        <!-- Project Tag -->
+                        @if (!string.IsNullOrEmpty(lesson.related_project))
+                        {
+                            <div style="margin-bottom: 15px;">
+                                <span style="background: #fff3e0; color: #ff9a00; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="bi bi-folder"></i>
+                                    @lesson.related_project
+                                </span>
+                            </div>
+                        }
+
+                        <!-- Footer -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 8px; color: #999; font-size: 14px;">
+                                <i class="bi bi-calendar"></i>
+                                <span>@lesson.created_at.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; color: #999; font-size: 14px;">
+                                <i class="bi bi-person"></i>
+                                <span>@(lesson.CreatedBy?.full_name ?? "Unknown")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: white; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+                    <i class="bi bi-lightbulb" style="font-size: 80px; color: #e0e0e0; display: block; margin-bottom: 20px;"></i>
+                    <h3 style="color: #666; font-size: 24px; margin-bottom: 10px;">No Lessons Learned Yet</h3>
+                    <p style="color: #999; font-size: 16px; margin-bottom: 25px;">Start documenting your learning experiences and insights</p>
+                    <button onclick="openLessonModal()" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 14px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                        <i class="bi bi-plus-circle"></i> Add Your First Lesson
+                    </button>
+                </div>
+            }
+        </section>
+    </main>
+</div>
+
+<!-- Add/Edit Lesson Modal -->
+<div id="lessonModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 20px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative;">
+        <!-- Modal Header -->
+        <div style="padding: 30px 30px 20px; border-bottom: 2px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 id="modalTitle" style="font-size: 28px; color: #333; margin: 0; font-weight: 700;">
+                    <i class="bi bi-lightbulb-fill" style="color: #ff9a00;"></i> Add New Lesson
+                </h2>
+                <p style="color: #999; font-size: 14px; margin: 5px 0 0 0;">Share what you've learned from your experiences</p>
+            </div>
+            <button onclick="closeLessonModal()" style="background: none; border: none; font-size: 28px; color: #999; cursor: pointer; padding: 0; line-height: 1;">
+                &times;
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="lessonForm" method="post" asp-action="SaveLesson" asp-controller="Student">
+            <div style="padding: 30px;">
+                <input type="hidden" id="lessonId" name="lesson_id" value="0" />
+
+                <!-- Title -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-card-heading"></i> Lesson Title *
+                    </label>
+                    <input type="text" id="lessonTitle" name="title" required maxlength="200" placeholder="e.g., Importance of Code Reviews" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border 0.3s;" />
+                    <small style="color: #999; font-size: 13px;">Maximum 200 characters</small>
+                </div>
+
+                <!-- Description -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-text-paragraph"></i> Description *
+                    </label>
+                    <textarea id="lessonDescription" name="description" required maxlength="500" rows="5" placeholder="Describe the lesson learned, what went well, what could be improved..." style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; resize: vertical; font-family: inherit; transition: border 0.3s;"></textarea>
+                    <small style="color: #999; font-size: 13px;">Maximum 500 characters</small>
+                </div>
+
+                <!-- Related Project -->
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-folder"></i> Related Project/Context
+                    </label>
+                    <input type="text" id="lessonProject" name="related_project" maxlength="200" placeholder="e.g., E-commerce Website Development" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border 0.3s;" />
+                    <small style="color: #999; font-size: 13px;">Optional - Maximum 200 characters</small>
+                </div>
+
+                <!-- Date -->
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 15px;">
+                        <i class="bi bi-calendar"></i> Date *
+                    </label>
+                    <input type="date" id="lessonDate" name="created_at" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border 0.3s;" />
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" onclick="closeLessonModal()" style="background: #f0f0f0; color: #666; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="submit" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); color: white; border: none; padding: 12px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 154, 0, 0.3);">
+                        <i class="bi bi-save"></i> Save Lesson
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Lesson Modal -->
+<div id="viewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 20px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; position: relative;">
+        <!-- Modal Header -->
+        <div style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); padding: 30px; border-radius: 20px 20px 0 0; color: white;">
+            <button onclick="closeViewModal()" style="background: rgba(255,255,255,0.2); border: none; font-size: 24px; color: white; cursor: pointer; padding: 5px 12px; border-radius: 50%; float: right;">
+                &times;
+            </button>
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                <i class="bi bi-lightbulb-fill" style="font-size: 48px;"></i>
+                <div>
+                    <h2 id="viewTitle" style="font-size: 28px; margin: 0; font-weight: 700;">Lesson Title</h2>
+                    <p id="viewDate" style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">Date</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div style="padding: 30px;">
+            <!-- Project Badge -->
+            <div id="viewProjectContainer" style="margin-bottom: 25px; display: none;">
+                <div style="background: #fff3e0; color: #ff9a00; padding: 10px 15px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="bi bi-folder"></i>
+                    <span id="viewProject">Project Name</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #333; font-size: 18px; margin-bottom: 12px; font-weight: 600;">
+                    <i class="bi bi-text-paragraph"></i> Description
+                </h4>
+                <p id="viewDescription" style="color: #666; font-size: 16px; line-height: 1.8; white-space: pre-wrap;">
+                    Description text here
+                </p>
+            </div>
+
+            <!-- Created By -->
+            <div style="border-top: 2px solid #f0f0f0; padding-top: 20px;">
+                <div style="display: flex; align-items: center; gap: 10px; color: #999; font-size: 14px;">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Created by: <strong id="viewAuthor" style="color: #666;">Author Name</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Open Add/Edit Modal
+    function openLessonModal(lessonId = null) {
+        const modal = document.getElementById('lessonModal');
+        const form = document.getElementById('lessonForm');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (lessonId) {
+            // Edit mode - Load lesson data via AJAX
+            modalTitle.innerHTML = '<i class="bi bi-pencil-fill" style="color: #ff9a00;"></i> Edit Lesson';
+            
+            fetch('@Url.Action("GetLesson", "Student")?id=' + lessonId)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        document.getElementById('lessonId').value = result.data.lesson_id;
+                        document.getElementById('lessonTitle').value = result.data.title || '';
+                        document.getElementById('lessonDescription').value = result.data.description || '';
+                        document.getElementById('lessonProject').value = result.data.related_project || '';
+                        document.getElementById('lessonDate').value = result.data.created_at;
+                    } else {
+                        alert('Error loading lesson: ' + result.message);
+                        closeLessonModal();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to load lesson data');
+                    closeLessonModal();
+                });
+        } else {
+            // Add mode
+            modalTitle.innerHTML = '<i class="bi bi-lightbulb-fill" style="color: #ff9a00;"></i> Add New Lesson';
+            form.reset();
+            document.getElementById('lessonId').value = 0;
+            document.getElementById('lessonDate').valueAsDate = new Date();
+        }
+        
+        modal.style.display = 'flex';
+    }
+
+    function closeLessonModal() {
+        document.getElementById('lessonModal').style.display = 'none';
+    }
+
+    // View Lesson
+    function viewLesson(lessonId) {
+        const modal = document.getElementById('viewModal');
+        
+        // Close dropdown
+        closeAllDropdowns();
+        
+        // Fetch lesson data via AJAX
+        fetch('@Url.Action("GetLesson", "Student")?id=' + lessonId)
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    document.getElementById('viewTitle').textContent = result.data.title || 'Untitled';
+                    document.getElementById('viewDescription').textContent = result.data.description || 'No description';
+                    document.getElementById('viewDate').textContent = new Date(result.data.created_at).toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    document.getElementById('viewAuthor').textContent = result.data.created_by;
+                    
+                    // Handle project display
+                    const projectContainer = document.getElementById('viewProjectContainer');
+                    const projectSpan = document.getElementById('viewProject');
+                    if (result.data.related_project) {
+                        projectSpan.textContent = result.data.related_project;
+                        projectContainer.style.display = 'block';
+                    } else {
+                        projectContainer.style.display = 'none';
+                    }
+                    
+                    modal.style.display = 'flex';
+                } else {
+                    alert('Error loading lesson: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to load lesson data');
+            });
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewModal').style.display = 'none';
+    }
+
+    // Edit Lesson
+    function editLesson(lessonId) {
+        closeAllDropdowns();
+        openLessonModal(lessonId);
+    }
+
+    // Delete Lesson
+    function deleteLesson(lessonId) {
+        if (confirm('Are you sure you want to delete this lesson? This action cannot be undone.')) {
+            // TODO: Send delete request to server
+            window.location.href = '@Url.Action("DeleteLesson", "Student")' + '?id=' + lessonId;
+        }
+        closeAllDropdowns();
+    }
+
+    // Dropdown Toggle
+    function toggleDropdown(lessonId) {
+        closeAllDropdowns();
+        const dropdown = document.getElementById('dropdown-' + lessonId);
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // Close modals when clicking outside
+    document.getElementById('lessonModal').addEventListener('click', function(e) {
+        if (e.target === this) closeLessonModal();
+    });
+
+    document.getElementById('viewModal').addEventListener('click', function(e) {
+        if (e.target === this) closeViewModal();
+    });
+
+    // Search Functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.lesson-card');
+        
+        cards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+        });
+    });
+
+    // Sort Functionality
+    document.getElementById('sortBy').addEventListener('change', function(e) {
+        const sortValue = e.target.value;
+        const grid = document.querySelector('.lessons-grid');
+        const cards = Array.from(document.querySelectorAll('.lesson-card'));
+        
+        cards.sort((a, b) => {
+            if (sortValue === 'newest') {
+                // Sort by date descending
+                return b.querySelector('[style*="calendar"]').nextElementSibling.textContent.localeCompare(
+                    a.querySelector('[style*="calendar"]').nextElementSibling.textContent
+                );
+            } else if (sortValue === 'oldest') {
+                // Sort by date ascending
+                return a.querySelector('[style*="calendar"]').nextElementSibling.textContent.localeCompare(
+                    b.querySelector('[style*="calendar"]').nextElementSibling.textContent
+                );
+            } else if (sortValue === 'title') {
+                // Sort by title A-Z
+                return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent);
+            }
+        });
+        
+        cards.forEach(card => grid.appendChild(card));
+    });
+
+    // Input Focus Effects
+    document.querySelectorAll('input, textarea, select').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.style.borderColor = '#ff9a00';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.style.borderColor = '#e0e0e0';
+        });
+    });
+
+    // Hover effects for cards
+    document.querySelectorAll('.lesson-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 8px 25px rgba(255, 154, 0, 0.15)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
+        });
+    });
+</script>
+
+<style>
+    /* Additional Responsive Styles */
+    @@media (max-width: 768px) {
+        .lessons-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .dashboard-header {
+            flex-direction: column;
+            gap: 20px;
+            align-items: flex-start !important;
+        }
+        
+        .filters-section > div {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .filters-section input,
+        .filters-section select {
+            width: 100%;
+        }
+    }
+
+    /* Dropdown hover effects */
+    .dropdown-menu a:hover {
+        background: #f8f9fa;
+    }
+</style>

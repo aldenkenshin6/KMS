@@ -1,0 +1,867 @@
+@model List<KMS_Project.Models.User>
+
+@section Style {
+    <link rel="stylesheet" href="~/css/admin-crud.css" />
+}
+
+<!-- Admin Dashboard Container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="~/assets/Logo/Logo.png" class="sidebar-logo" alt="Logo-SharpenKnow">
+            <h2 class="sidebar-title">SharpenKnow</h2>
+            <p class="admin-label">Admin Panel</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="@Url.Action("Knowledge", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-book-fill"></i></span>
+                <span class="nav-text">Knowledge Items</span>
+            </a>
+            <a href="@Url.Action("Categories", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-folder-fill"></i></span>
+                <span class="nav-text">Categories</span>
+            </a>
+            <a href="@Url.Action("Users", "Admin")" class="nav-item active">
+                <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="nav-text">Users</span>
+            </a>
+            <a href="@Url.Action("ManageContentManagers", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+                <span class="nav-text">Content Managers</span>
+            </a>
+            <a href="@Url.Action("Archived_Users", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-archive-fill"></i></span>
+                <span class="nav-text">Archived Users</span>
+            </a>
+            <a href="@Url.Action("BestPractices", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                <span class="nav-text">Best Practices</span>
+            </a>
+            <a href="@Url.Action("LessonsLearned", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-lightbulb-fill"></i></span>
+                <span class="nav-text">Lessons Learned</span>
+            </a>
+            <a href="@Url.Action("ManagePolicies", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-file-text-fill"></i></span>
+                <span class="nav-text">Policies</span>
+            </a>
+            <a href="@Url.Action("MonetaryGains", "Admin")" class="nav-item">
+                <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="nav-text">Monetary Gains</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <form method="post" asp-controller="Auth" asp-action="Logout" id="logoutForm">
+                <button type="submit" class="nav-item logout" style="background:none; border:none; padding:0; cursor:pointer;">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1>User Management</h1>
+                <p>Manage system users, roles, and permissions</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="exportUsers()">
+                    <i class="bi bi-download"></i>
+                    <span>Export</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <section class="stats-overview">
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e3f2fd;"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Users</span>
+                    <span class="stat-value">@ViewBag.TotalUsers</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #e8f5e9;"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Active</span>
+                    <span class="stat-value">@ViewBag.ActiveUsers</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #fff3e0;"><i class="bi bi-x-circle-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Inactive</span>
+                    <span class="stat-value">@ViewBag.InactiveUsers</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="background: #f3e5f5;"><i class="bi bi-shield-fill"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Administrators</span>
+                    <span class="stat-value">@ViewBag.AdminUsers</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Bar -->
+        <section class="filter-section">
+            <div class="search-box">
+                <span class="search-icon"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" placeholder="Search users by name or email..." class="search-input" value="@ViewBag.SearchTerm" oninput="handleSearchInput()" onkeypress="handleSearchEnter(event)">
+            </div>
+            <div class="filter-controls">
+                <select class="filter-select" id="roleFilter" onchange="applyFilters()">
+                    <option value="">All Roles</option>
+                    @if (ViewBag.Roles != null)
+                    {
+                        foreach (var role in ViewBag.Roles)
+                        {
+                            <option value="@role.role_name">@role.role_name</option>
+                        }
+                    }
+                </select>
+                <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <select class="filter-select" id="subscriptionFilter" onchange="applyFilters()">
+                    <option value="">All Subscriptions</option>
+                    <option value="Active Subscription">Active Subscription</option>
+                    <option value="No Subscription">No Subscription</option>
+                </select>
+                <select class="filter-select" id="pageSizeSelector" onchange="changePageSize(this.value)">
+                    @{
+                        int currentPageSize = ViewBag.PageSize ?? 10;
+                    }
+                    <option value="10" selected="@(currentPageSize == 10)">10 per page</option>
+                    <option value="25" selected="@(currentPageSize == 25)">25 per page</option>
+                    <option value="50" selected="@(currentPageSize == 50)">50 per page</option>
+                    <option value="100" selected="@(currentPageSize == 100)">100 per page</option>
+                </select>
+                <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn-reset" onclick="resetFilters()">Reset</button>
+            </div>
+        </section>
+
+        <!-- Users Table -->
+        <section class="table-section">
+            <div class="table-header">
+                <h2>Users List</h2>
+                <div class="view-options">
+                    <button class="view-btn active" data-view="table">
+                        <span><i class="bi bi-table"></i></span> Table
+                    </button>
+                    <button class="view-btn" data-view="grid">
+                        <span><i class="bi bi-grid-3x3"></i></span> Grid
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll"></th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Knowledge Items</th>
+                            <th>Subscription</th>
+                            <th>Joined Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            var knowledgeItemCounts = ViewBag.KnowledgeItemCounts as Dictionary<int, int>;
+                            var activeSubscriptions = ViewBag.ActiveSubscriptions as Dictionary<int, bool>;
+                            var counter = 1;
+                            foreach (var user in Model)
+                            {
+                                var userName = user.full_name ?? "Unknown";
+                                var authorInitials = string.Join("", userName.Split(' ').Select(n => n.Length > 0 ? n[0].ToString().ToUpper() : ""));
+                                if (authorInitials.Length > 2) authorInitials = authorInitials.Substring(0, 2);
+                                
+                                var roleName = user.Roles?.role_name ?? "No Role";
+                                var roleBadge = roleName.ToLower() switch
+                                {
+                                    "admin" => "badge-danger",
+                                    "content manager" => "badge-warning",
+                                    "student" => "badge-primary",
+                                    _ => "badge-secondary"
+                                };
+                                
+                                var statusClass = user.status?.ToLower() switch
+                                {
+                                    "active" => "status-published",
+                                    "inactive" => "status-archived",
+                                    _ => "status-draft"
+                                };
+                                
+                                var knowledgeCount = 0;
+                                if (knowledgeItemCounts != null && knowledgeItemCounts.ContainsKey(user.user_id))
+                                {
+                                    knowledgeCount = knowledgeItemCounts[user.user_id];
+                                }
+                                
+                                var hasSubscription = activeSubscriptions != null && activeSubscriptions.ContainsKey(user.user_id);
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td><strong>#@counter.ToString("D3")</strong></td>
+                                    <td>
+                                        <div class="item-title">
+                                            <div class="author-avatar" style="margin-right: 10px;">@authorInitials</div>
+                                            <div>
+                                                <span class="title-text">@userName</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@user.email</td>
+                                    <td><span class="badge @roleBadge">@roleName</span></td>
+                                    <td><span class="status-badge @statusClass">@user.status</span></td>
+                                    <td><span class="metric-value">@knowledgeCount</span></td>
+                                    <td>
+                                        @if (hasSubscription)
+                                        {
+                                            <span class="badge badge-success"><i class="bi bi-check-circle-fill"></i> Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary"><i class="bi bi-x-circle"></i> None</span>
+                                        }
+                                    </td>
+                                    <td>@user.created_at.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-action btn-view" title="View" onclick="openViewModal(@user.user_id)">
+                                                <span><i class="bi bi-eye"></i></span>
+                                            </button>
+                                            <button class="btn-action btn-edit" title="Edit" onclick="openEditModal(@user.user_id)">
+                                                <span><i class="bi bi-pencil-square"></i></span>
+                                            </button>
+                                            <button class="btn-action btn-delete" title="Archive" onclick="openArchiveModal(@user.user_id, '@userName')">
+                                                <span><i class="bi bi-archive"></i></span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 2rem;">
+                                    <p>No users found.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions">
+                <button class="btn-bulk" onclick="bulkActivate()">
+                    <span><i class="bi bi-check-circle-fill"></i></span> Activate Selected
+                </button>
+                <button class="btn-bulk" onclick="bulkDeactivate()">
+                    <span><i class="bi bi-x-circle-fill"></i></span> Deactivate Selected
+                </button>
+                <button class="btn-bulk btn-bulk-danger" onclick="bulkArchive()">
+                    <span><i class="bi bi-archive-fill"></i></span> Archive Selected
+                </button>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                @{
+                    int currentPage = ViewBag.CurrentPage ?? 1;
+                    int totalPages = ViewBag.TotalPages ?? 1;
+                    int pageSize = ViewBag.PageSize ?? 10;
+                }
+
+                @if (currentPage > 1)
+                {
+                    <a href="#" class="page-btn" onclick="event.preventDefault(); loadUsers(@(currentPage - 1))">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                }
+                else
+                {
+                    <button class="page-btn" disabled>
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </button>
+                }
+
+                @{
+                    int startPage = Math.Max(1, currentPage - 2);
+                    int endPage = Math.Min(totalPages, currentPage + 2);
+
+                    // Adjust if we're at the beginning or end
+                    if (currentPage <= 3)
+                    {
+                        endPage = Math.Min(5, totalPages);
+                    }
+                    if (currentPage > totalPages - 3)
+                    {
+                        startPage = Math.Max(1, totalPages - 4);
+                    }
+
+                    // Show first page if not in range
+                    if (startPage > 1)
+                    {
+                        <a href="#" class="page-btn" onclick="event.preventDefault(); loadUsers(1)">1</a>
+                        if (startPage > 2)
+                        {
+                            <span class="page-ellipsis">...</span>
+                        }
+                    }
+
+                    // Show page numbers
+                    for (int i = startPage; i <= endPage; i++)
+                    {
+                        if (i == currentPage)
+                        {
+                            <button class="page-btn active">@i</button>
+                        }
+                        else
+                        {
+                            <a href="#" class="page-btn" onclick="event.preventDefault(); loadUsers(@i)">@i</a>
+                        }
+                    }
+
+                    // Show last page if not in range
+                    if (endPage < totalPages)
+                    {
+                        if (endPage < totalPages - 1)
+                        {
+                            <span class="page-ellipsis">...</span>
+                        }
+                        <a href="#" class="page-btn" onclick="event.preventDefault(); loadUsers(@totalPages)">@totalPages</a>
+                    }
+                }
+
+                @if (currentPage < totalPages)
+                {
+                    <a href="#" class="page-btn" onclick="event.preventDefault(); loadUsers(@(currentPage + 1))">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+                else
+                {
+                    <button class="page-btn" disabled>
+                        Next <i class="bi bi-chevron-right"></i>
+                    </button>
+                }
+            </div>
+
+            <!-- Pagination Info -->
+            <div style="text-align: center; margin-top: 15px; color: #666; font-size: 14px;">
+                Showing @((currentPage - 1) * pageSize + 1) to @(Math.Min(currentPage * pageSize, ViewBag.TotalRecords ?? 0)) of @(ViewBag.TotalRecords ?? 0) users
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Archive Confirmation Modal -->
+<div id="archiveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Confirm Archive User</h2>
+            <button class="modal-close" onclick="closeArchiveModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to archive user: <strong id="archiveUserName"></strong>?</p>
+            <p class="warning-text">⚠️ The user will be moved to Archived Users and won't be able to access the system.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeArchiveModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmArchive()">Archive User</button>
+        </div>
+    </div>
+</div>
+
+<!-- View User Modal -->
+<div id="viewModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+            <h2><i class="bi bi-person-circle"></i> User Details</h2>
+            <button class="modal-close" onclick="closeViewModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+            <div class="knowledge-details">
+                <div class="detail-section">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 20px;"><i class="bi bi-info-circle"></i> Basic Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Full Name:</label>
+                            <p id="view_full_name" style="font-size: 18px; font-weight: 600; margin: 0;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Email:</label>
+                            <p id="view_email" style="margin: 0; color: #ff9a00;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Role:</label>
+                            <p id="view_role" style="margin: 0;"></p>
+                        </div>
+                        <div class="detail-item">
+                            <label style="font-weight: 600; color: #666; display: block; margin-bottom: 5px;">Status:</label>
+                            <span id="view_status" class="status-badge"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section" style="margin-top: 25px;">
+                    <h3 style="color: #ff9a00; margin-bottom: 15px; font-size: 18px;"><i class="bi bi-graph-up"></i> Statistics</h3>
+                    <div class="detail-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="stat-card-mini" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <div style="font-size: 12px; opacity: 0.9;">Knowledge Items</div>
+                            <div id="view_knowledge_count" style="font-size: 24px; font-weight: 700; margin-top: 5px;">0</div>
+                        </div>
+                        <div class="stat-card-mini" style="background: linear-gradient(135deg, #ff6b00 0%, #ff9a00 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <div style="font-size: 12px; opacity: 0.9;">Joined Date</div>
+                            <div id="view_created_at" style="font-size: 14px; font-weight: 600; margin-top: 5px;"></div>
+                        </div>
+                        <div class="stat-card-mini" id="view_subscription_card" style="background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <div style="font-size: 12px; opacity: 0.9;">Subscription</div>
+                            <div id="view_subscription" style="font-size: 14px; font-weight: 600; margin-top: 5px;">Active</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%);">
+            <h2><i class="bi bi-pencil-square"></i> Edit User</h2>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 30px;">
+            <form id="editUserForm" onsubmit="handleEditUser(event)">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="edit_user_id" name="user_id">
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_full_name" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-person"></i> Full Name <span style="color: red;">*</span>
+                    </label>
+                    <input type="text" id="edit_full_name" name="full_name" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;" placeholder="Enter full name">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_email" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-envelope"></i> Email <span style="color: red;">*</span>
+                    </label>
+                    <input type="email" id="edit_email" name="email" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;" placeholder="Enter email address">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_role_id" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-shield"></i> Role <span style="color: red;">*</span>
+                    </label>
+                    <select id="edit_role_id" name="role_id" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                        <option value="">Select Role</option>
+                        @if (ViewBag.Roles != null)
+                        {
+                            foreach (var role in ViewBag.Roles)
+                            {
+                                <option value="@role.role_id">@role.role_name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="edit_status" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-toggle-on"></i> Status <span style="color: red;">*</span>
+                    </label>
+                    <select id="edit_status" name="status" required class="form-control" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="button" class="btn btn-info" onclick="openPasswordModal()" style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); color: white; border: none;">
+                        <i class="bi bi-key"></i> Change Password
+                    </button>
+                    <button type="submit" id="editSubmitBtn" class="btn btn-primary" style="background: linear-gradient(135deg, #ff9a00 0%, #ff6b00 100%); border: none; padding: 12px 30px; color: white; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        <i class="bi bi-check-circle"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);">
+            <h2><i class="bi bi-key"></i> Change Password</h2>
+            <button class="modal-close" onclick="closePasswordModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 30px;">
+            <p style="margin-bottom: 20px; color: #666;">Changing password for: <strong id="password_user_name" style="color: #ff9a00;"></strong></p>
+            
+            <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="password_user_id" name="user_id">
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="new_password" style="display: block; font-weight: 600; margin-bottom: 8px; color: #333;">
+                        <i class="bi bi-lock"></i> New Password <span style="color: red;">*</span>
+                    </label>
+                    <input type="password" id="new_password" name="new_password" required class="form-control" oninput="checkPasswordStrength()" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;" placeholder="Enter new password (min 12 characters)">
+                </div>
+
+                <div class="password-strength" style="margin-bottom: 20px;">
+                    <div class="strength-bar" style="height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 10px; overflow: hidden;">
+                        <div id="strength-fill" style="height: 100%; width: 0%; background: #dc3545; transition: all 0.3s;"></div>
+                    </div>
+                    <p id="strength-text" style="font-size: 13px; font-weight: 600; color: #666; margin-bottom: 15px;">Password strength: <span id="strength-label">Weak</span></p>
+                    
+                    <div class="password-requirements" style="font-size: 13px;">
+                        <p style="margin-bottom: 8px; font-weight: 600; color: #333;">Password must contain:</p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li id="req-length" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                <i class="bi bi-x-circle"></i> At least 12 characters
+                            </li>
+                            <li id="req-uppercase" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                <i class="bi bi-x-circle"></i> One uppercase letter
+                            </li>
+                            <li id="req-lowercase" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                <i class="bi bi-x-circle"></i> One lowercase letter
+                            </li>
+                            <li id="req-number" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                <i class="bi bi-x-circle"></i> One number
+                            </li>
+                            <li id="req-special" class="requirement-item" style="padding: 5px 0; color: #999;">
+                                <i class="bi bi-x-circle"></i> One special character
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                    <button type="submit" id="passwordSubmitBtn" class="btn btn-primary" disabled style="background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%); border: none; padding: 12px 30px; color: white; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        <i class="bi bi-check-circle"></i> Change Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-users.js"></script>
+    <script>
+        // View Modal Functions
+        async function openViewModal(userId) {
+            try {
+                const response = await fetch(`@Url.Action("GetUserDetails", "Admin")?id=${userId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    
+                    // Populate view modal
+                    document.getElementById('view_full_name').textContent = data.full_name || 'N/A';
+                    document.getElementById('view_email').textContent = data.email || 'N/A';
+                    document.getElementById('view_role').textContent = data.role_name || 'No Role';
+                    document.getElementById('view_knowledge_count').textContent = data.knowledge_count || '0';
+                    document.getElementById('view_created_at').textContent = data.created_at || 'N/A';
+
+                    // Set status badge
+                    const statusBadge = document.getElementById('view_status');
+                    statusBadge.textContent = data.status || 'Active';
+                    statusBadge.className = 'status-badge ';
+                    if (data.status === 'Active') {
+                        statusBadge.className += 'status-published';
+                    } else {
+                        statusBadge.className += 'status-archived';
+                    }
+
+                    // Set subscription info
+                    const subscriptionCard = document.getElementById('view_subscription_card');
+                    const subscriptionText = document.getElementById('view_subscription');
+                    if (data.has_subscription) {
+                        subscriptionCard.style.background = 'linear-gradient(135deg, #4caf50 0%, #66bb6a 100%)';
+                        subscriptionText.textContent = 'Active';
+                    } else {
+                        subscriptionCard.style.background = 'linear-gradient(135deg, #9e9e9e 0%, #757575 100%)';
+                        subscriptionText.textContent = 'None';
+                    }
+
+                    // Show modal
+                    document.getElementById('viewModal').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading user details');
+            }
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Edit Modal Functions
+        let currentUserId = null;
+        let currentUserName = '';
+
+        async function openEditModal(userId) {
+            try {
+                const response = await fetch(`@Url.Action("GetUserDetails", "Admin")?id=${userId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+                    currentUserId = data.user_id;
+                    currentUserName = data.full_name;
+                    
+                    // Populate edit form
+                    document.getElementById('edit_user_id').value = data.user_id;
+                    document.getElementById('edit_full_name').value = data.full_name || '';
+                    document.getElementById('edit_email').value = data.email || '';
+                    document.getElementById('edit_role_id').value = data.role_id || '';
+                    document.getElementById('edit_status').value = data.status || 'Active';
+
+                    // Show modal
+                    document.getElementById('editModal').style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while loading user details');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('editUserForm').reset();
+        }
+
+        async function handleEditUser(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('editSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class=\"bi bi-hourglass-split\"></i> Saving...';
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch('@Url.Action("UpdateUser", "Admin")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    closeEditModal();
+                    // Reload page to show updated data
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class=\"bi bi-check-circle\"></i> Save Changes';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while updating user');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class=\"bi bi-check-circle\"></i> Save Changes';
+            }
+        }
+
+        // Password Modal Functions
+        function openPasswordModal() {
+            if (!currentUserId) {
+                alert('Please select a user first');
+                return;
+            }
+            
+            document.getElementById('password_user_id').value = currentUserId;
+            document.getElementById('password_user_name').textContent = currentUserName;
+            document.getElementById('new_password').value = '';
+            
+            // Reset password strength indicator
+            document.getElementById('strength-fill').style.width = '0%';
+            document.getElementById('strength-label').textContent = 'Weak';
+            document.getElementById('passwordSubmitBtn').disabled = true;
+            
+            // Reset requirement indicators
+            const requirements = ['req-length', 'req-uppercase', 'req-lowercase', 'req-number', 'req-special'];
+            requirements.forEach(id => {
+                const elem = document.getElementById(id);
+                elem.style.color = '#999';
+                elem.innerHTML = elem.innerHTML.replace('bi-check-circle-fill', 'bi-x-circle');
+            });
+            
+            document.getElementById('passwordModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('new_password').value;
+            
+            // Check requirements
+            const hasLength = password.length >= 12;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSpecial = /[^A-Za-z0-9]/.test(password);
+            
+            // Update requirement indicators
+            updateRequirement('req-length', hasLength);
+            updateRequirement('req-uppercase', hasUppercase);
+            updateRequirement('req-lowercase', hasLowercase);
+            updateRequirement('req-number', hasNumber);
+            updateRequirement('req-special', hasSpecial);
+            
+            // Calculate strength
+            let strength = 0;
+            if (hasLength) strength += 20;
+            if (hasUppercase) strength += 20;
+            if (hasLowercase) strength += 20;
+            if (hasNumber) strength += 20;
+            if (hasSpecial) strength += 20;
+            
+            // Update strength bar
+            const strengthFill = document.getElementById('strength-fill');
+            const strengthLabel = document.getElementById('strength-label');
+            
+            strengthFill.style.width = strength + '%';
+            
+            if (strength === 0) {
+                strengthFill.style.background = '#dc3545';
+                strengthLabel.textContent = 'Weak';
+                strengthLabel.style.color = '#dc3545';
+            } else if (strength <= 40) {
+                strengthFill.style.background = '#dc3545';
+                strengthLabel.textContent = 'Weak';
+                strengthLabel.style.color = '#dc3545';
+            } else if (strength <= 60) {
+                strengthFill.style.background = '#ffc107';
+                strengthLabel.textContent = 'Fair';
+                strengthLabel.style.color = '#ffc107';
+            } else if (strength < 100) {
+                strengthFill.style.background = '#2196f3';
+                strengthLabel.textContent = 'Good';
+                strengthLabel.style.color = '#2196f3';
+            } else {
+                strengthFill.style.background = '#4caf50';
+                strengthLabel.textContent = 'Strong';
+                strengthLabel.style.color = '#4caf50';
+            }
+            
+            // Enable submit button only if all requirements are met
+            const submitBtn = document.getElementById('passwordSubmitBtn');
+            submitBtn.disabled = !(hasLength && hasUppercase && hasLowercase && hasNumber && hasSpecial);
+        }
+
+        function updateRequirement(id, isValid) {
+            const elem = document.getElementById(id);
+            if (isValid) {
+                elem.style.color = '#4caf50';
+                elem.innerHTML = elem.innerHTML.replace('bi-x-circle', 'bi-check-circle-fill');
+            } else {
+                elem.style.color = '#999';
+                elem.innerHTML = elem.innerHTML.replace('bi-check-circle-fill', 'bi-x-circle');
+            }
+        }
+
+        async function handleChangePassword(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('passwordSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class=\"bi bi-hourglass-split\"></i> Changing...';
+
+            const formData = new FormData(event.target);
+
+            try {
+                const response = await fetch('@Url.Action("ChangeUserPassword", "Admin")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    closePasswordModal();
+                } else {
+                    alert('Error: ' + result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class=\"bi bi-check-circle\"></i> Change Password';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while changing password');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class=\"bi bi-check-circle\"></i> Change Password';
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const viewModal = document.getElementById('viewModal');
+            const editModal = document.getElementById('editModal');
+            const passwordModal = document.getElementById('passwordModal');
+            const archiveModal = document.getElementById('archiveModal');
+            
+            if (event.target == viewModal) {
+                closeViewModal();
+            } else if (event.target == editModal) {
+                closeEditModal();
+            } else if (event.target == passwordModal) {
+                closePasswordModal();
+            } else if (event.target == archiveModal) {
+                closeArchiveModal();
+            }
+        }
+    </script>
+}
