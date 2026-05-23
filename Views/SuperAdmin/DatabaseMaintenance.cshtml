@@ -432,55 +432,32 @@
                 </div>
                 <div class="card-title">Backup Database</div>
                 <div class="card-description">
-                    Create a complete backup of your database to ensure data safety and recovery options.
+                    Create a complete backup (.bacpac) of your database to ensure data safety and recovery options. 
                 </div>
-                <div class="card-stats">
-                    <div class="stat-item">
-                        <div class="stat-value">12</div>
-                        <div class="stat-label">Total Backups</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">2.1 GB</div>
-                        <div class="stat-label">Total Size</div>
-                    </div>
-                </div>
-                <button class="action-button primary" onclick="createBackup()">
-                    <i class="bi bi-download"></i>
-                    Create Backup Now
-                </button>
-                <div class="last-backup">
-                    <i class="bi bi-clock-history"></i>
-                    Last: Today at 2:30 AM
-                </div>
+                <form asp-controller="SuperAdmin" asp-action="ExportDatabaseBackup" method="post">
+                    <button type="submit" class="action-button primary">
+                        <i class="bi bi-download"></i>
+                        Export Backup Now
+                    </button>
+                </form>
             </div>
 
-            <!-- Optimize Database -->
+            <!-- Restore Database -->
             <div class="maintenance-card">
                 <div class="card-icon optimize">
                     <i class="bi bi-arrow-repeat"></i>
                 </div>
-                <div class="card-title">Optimize Database</div>
+                <div class="card-title">Restore Database</div>
                 <div class="card-description">
-                    Improve database performance by reorganizing tables and rebuilding indexes.
+                    Restore your database using an existing .bacpac backup file in case of emergency.
                 </div>
-                <div class="card-stats">
-                    <div class="stat-item">
-                        <div class="stat-value">8</div>
-                        <div class="stat-label">Tables</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">15</div>
-                        <div class="stat-label">Indexes</div>
-                    </div>
-                </div>
-                <button class="action-button primary" onclick="optimizeDatabase()">
-                    <i class="bi bi-gear-wide-connected"></i>
-                    Optimize Now
-                </button>
-                <div class="last-backup">
-                    <i class="bi bi-clock-history"></i>
-                    Last: 3 days ago
-                </div>
+                <form asp-controller="SuperAdmin" asp-action="ImportDatabaseBackup" method="post" enctype="multipart/form-data">
+                    <input type="file" name="backupFile" accept=".bacpac" required style="margin-bottom: 10px; width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 5px;" />
+                    <button type="submit" class="action-button primary" onclick="return confirm('WARNING: This will overwrite your current database. Are you sure you want to proceed?');">
+                        <i class="bi bi-upload"></i>
+                        Restore Overwrite
+                    </button>
+                </form>
             </div>
 
             <!-- Clear Old Logs -->
@@ -575,30 +552,6 @@
 
 @section Scripts {
     <script>
-        function createBackup() {
-            if (confirm('Are you sure you want to create a database backup? This may take a few minutes.')) {
-                showLoading('Creating backup...');
-                
-                // Simulate backup process (in real app, call server endpoint)
-                setTimeout(() => {
-                    hideLoading();
-                    showSuccessMessage('Database backup created successfully!');
-                }, 3000);
-            }
-        }
-
-        function optimizeDatabase() {
-            if (confirm('Are you sure you want to optimize the database? This process may take several minutes and could temporarily affect system performance.')) {
-                showLoading('Optimizing database...');
-                
-                // Simulate optimization process (in real app, call server endpoint)
-                setTimeout(() => {
-                    hideLoading();
-                    showSuccessMessage('Database optimized successfully! Performance improved by 12%.');
-                }, 4000);
-            }
-        }
-
         function clearOldLogs() {
             if (confirm('Are you sure you want to delete activity logs older than 90 days? This action cannot be undone.')) {
                 showLoading('Clearing old logs...');

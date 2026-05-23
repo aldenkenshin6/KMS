@@ -26,6 +26,22 @@
                 <div class="hero-content" style="max-width: 500px; width: 2000px;">
                     
                     <div class="login-form-container" style="background: white; padding: 50px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+                    
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div style="
+                            background-color: #d4edda;
+                            color: #155724;
+                            padding: 18px 20px;
+                            border-radius: 10px;
+                            margin-bottom: 20px;
+                            border: 1px solid #c3e6cb;
+                            text-align: center;
+                            font-weight: 500;">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
                     @if (TempData["LoginError"] != null)
                     {
                         <div id="loginErrorMessage" style="
@@ -69,7 +85,7 @@
                                     <input type="checkbox" name="remember" style="cursor: pointer;">
                                     Remember me
                                 </label>
-                                <a href="#" style="color: #ff9a00; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s;">Forgot Password?</a>
+                                <a asp-action="ForgotPassword" asp-controller="Auth" style="color: #ff9a00; text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s;">Forgot Password?</a>
                             </div>
 
                         <altcha-widget id="altcha-widget"

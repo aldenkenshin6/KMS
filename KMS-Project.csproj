@@ -18,6 +18,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.3.93" />
     <PackageReference Include="QuestPDF" Version="2026.2.3" />
     <PackageReference Include="Sitepoint.AltchaCaptcha" Version="1.0.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.11.8" />

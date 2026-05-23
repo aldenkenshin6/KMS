@@ -39,7 +39,7 @@ namespace KMS_Project.Migrations
                         .HasColumnType("nvarchar(205)");
 
                     b.Property<DateTime>("log_date")
-                        .HasColumnType("date");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("user_id")
                         .HasColumnType("int");
@@ -457,6 +457,13 @@ namespace KMS_Project.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("ResetToken")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("ResetTokenExpiration")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("created_at")
                         .HasColumnType("date");
 
@@ -468,9 +475,16 @@ namespace KMS_Project.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("mfa_enabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("password")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("phone_number")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("role_id")
                         .HasColumnType("int");

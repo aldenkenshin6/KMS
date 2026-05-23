@@ -20,7 +20,7 @@ namespace KMS_Project.Models
         [MaxLength(205)]
         public string? description { get; set; }
 
-        [Column(TypeName = "date")]
+        [Column(TypeName = "datetime2")]
         public DateTime log_date { get; set; }
     }
 }

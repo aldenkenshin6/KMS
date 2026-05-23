@@ -67,12 +67,20 @@
                                 <input type="text" id="mi" asp-for="MiddleInitial" placeholder="M.I. (Optional)" maxlength="1"
                                     style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
                             </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                             
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
                                 <label for="email" style="font-weight: 600; color: #333; font-size: 16px;">Email Address</label>
                                 <input type="email" id="email" asp-for="Email" placeholder="Enter your email" required 
                                     style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
                             </div>
+
+                            <div class="form-group" style="display: flex; flex-direction: column; gap: 10px;">
+                                <label for="phone" style="font-weight: 600; color: #333; font-size: 16px;">Phone Number</label>
+                                <input type="text" id="phone" asp-for="PhoneNumber" placeholder="ex. +639..." required 
+                                    style="padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; transition: all 0.3s; font-family: 'Work Sans', sans-serif; width: 100%; box-sizing: border-box;">
+                            </div>
+
                         </div>
 
                         <!-- Password Container -->
@@ -101,6 +109,13 @@
                             <p id="reqNumber" style="color: red;">• At least 1 number</p>
                             <p id="reqSymbol" style="color: red;">• At least 1 special character</p>
                         </div>
+                        
+                        <div style="margin-top: 10px;">
+                            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 14px; color: #666;">
+                                <input type="checkbox" asp-for="EnableMFA" style="cursor: pointer; margin-top: 3px;">
+                                <span><b>Enable Multi-Factor Authentication via SMS</b> for enhanced security.</span>
+                            </label>
+                        </div>  
                         
                         <div style="margin-top: 10px;">
                             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 14px; color: #666;">

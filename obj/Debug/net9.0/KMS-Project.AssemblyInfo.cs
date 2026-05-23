@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KMS-Project")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2421c085a4372b5468ba1d8bafcb15e7d6875aea")]
 [assembly: System.Reflection.AssemblyProductAttribute("KMS-Project")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KMS-Project")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

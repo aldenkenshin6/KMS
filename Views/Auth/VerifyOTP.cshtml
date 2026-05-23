@@ -1,0 +1,42 @@
+@using KMS_Project.Models.Data_Binding
+@model VerifyOTPViewModel
+
+@{
+    ViewData["Title"] = "Verify MFA Code";
+    Layout = "_Layout"; // Or whichever layout is used for auth pages, maybe null
+}
+<main style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f7fa;">
+    <div style="background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); width: 100%; max-width: 400px; text-align: center;">
+        <i class="bi bi-shield-lock" style="font-size: 48px; color: #ff9a00; margin-bottom: 20px; display: inline-block;"></i>
+        <h2 style="margin-bottom: 10px; color: #333;">Enter Verification Code</h2>
+        <p style="color: #666; margin-bottom: 30px; font-size: 14px;">We've sent a 6-digit SMS code to your registered mobile number.</p>
+
+        @if (TempData["OTPError"] != null)
+        {
+            <div style="background-color: #f8d7da; color: #842029; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                @TempData["OTPError"]
+            </div>
+        }
+
+        <form method="post" asp-action="VerifyOTP" asp-controller="Auth">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Email" />
+
+            <div style="margin-bottom: 20px; text-align: left;">
+                <label style="font-weight: 600; color: #333; font-size: 14px; margin-bottom: 8px; display: block;">Verification Code</label>
+                <input type="text" asp-for="OTPCode" placeholder="Enter 6-digit code" required pattern="\d{6}" maxlength="6"
+                    style="width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 18px; text-align: center; letter-spacing: 5px; font-family: monospace;">
+            </div>
+
+            <button type="submit" 
+                style="background: linear-gradient(135deg, #ff9a00 0%, #d47b00 100%); color: white; border: none; padding: 15px; border-radius: 8px; width: 100%; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                Verify Code
+            </button>
+        </form>
+
+        <p style="margin-top: 25px; font-size: 14px; color: #666;">
+            Didn't receive the code? 
+            <a href="@Url.Action("Login", "Auth")" style="color: #ff9a00; text-decoration: none; font-weight: 600;">Return to Login</a>
+        </p>
+    </div>
+</main>

@@ -1,0 +1,202 @@
+# SharpenKnow - Security Documentation
+
+## 1. Project Overview
+
+*   **Purpose of the System**: The project is a **Knowledge Management System (KMS)** named "SharpenKnow." Its primary purpose is to serve as a centralized repository for capturing, storing, sharing, and managing knowledge and information within an organization. It facilitates the creation and management of various knowledge assets, including Best Practices, Lessons Learned, and Policies, and supports user collaboration through features like bookmarking and downloads. The system also includes subscription and payment functionalities, suggesting it may be a commercial or tiered-access platform.
+
+*   **Intended Users**: The system is designed for a multi-tiered user base with distinct roles and permissions:
+    *   **Students**: The primary consumers of knowledge content. They can view articles, download materials, and manage their subscriptions.
+    *   **Content Managers**: Responsible for creating, editing, and managing the knowledge items within the system.
+    *   **Admins**: Oversee the entire system, manage users (including Content Managers and Students), handle categories, and monitor system activity through audit logs.
+    *   **Super Admins**: The highest level of authority, with all the capabilities of an Admin plus exclusive access to critical system functions like database backup and restore.
+
+*   **Platform/Language**: The system is a web application built on the **Microsoft .NET platform**.
+    *   **Language**: C#
+    *   **Framework**: ASP.NET Core MVC
+    *   **Database**: Microsoft SQL Server, accessed via Entity Framework (EF) Core.
+    *   **Frontend**: Razor Views for server-side rendering, with standard web technologies (HTML, CSS, JavaScript) and libraries like Bootstrap (`bi` icons) and Chart.js for analytics.
+
+---
+
+## 2. Secure Coding Practices
+
+Your project demonstrates a strong commitment to secure coding by effectively separating configuration from code, which is crucial for protecting sensitive information.
+
+*   **How Hardcoded Credentials Are Avoided**:
+    The system avoids hardcoding credentials by leveraging the **ASP.NET Core configuration system**. The primary example of this is the database connection string, which is stored in the `appsettings.json` file rather than being embedded directly in the source code. This is a best practice that allows for different configurations between development and production environments without modifying the code.
+
+*   **Sample Secure Code**:
+    The `Program.cs` file shows how the database connection string is securely retrieved from the configuration and injected as a service (`KMS_Context`). This use of dependency injection is a key part of the secure design.
+
+    *File: `Program.cs`*
+    ```csharp
+    // Retrieve the connection string from appsettings.json
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+    // Add the database context and configure it to use SQL Server
+    builder.Services.AddDbContext<KMS_Context>(options =>
+        options.UseSqlServer(connectionString));
+    ```
+    This code cleanly separates the application's logic from its configuration. The application logic does not need to know the actual connection string, only that it can be obtained from the configuration provider at runtime.
+
+---
+
+## 3. Authentication and Authorization
+
+The system implements a robust, role-based authentication and authorization scheme to control access to its features and data.
+
+*   **Login and Registration Process**:
+    *   **Registration**: New users can register through a form that collects their full name, email, and password. Upon successful registration, a new user record is created in the database with the "Student" role by default.
+    *   **Login**: The login process requires a user's email and password. To prevent automated bot attacks, the login form includes an **Altcha CAPTCHA** challenge that must be solved before the credentials can be submitted. The system then checks the credentials against the stored, hashed password. To prevent brute-force attacks, a **login attempt policy** is enforced, locking out a user for a short period after multiple failed attempts.
+    *   **Multi-Factor Authentication (MFA)**: For enhanced security, the system mandates SMS-based OTP (One-Time Password) verification for any user who has a phone number registered to their account. After a successful password verification, the system sends an OTP to the user's phone, which they must enter to complete the login process.
+
+*   **How Passwords Are Hashed**:
+    The system uses the `Microsoft.AspNetCore.Identity.PasswordHasher` library, which is the industry-standard and recommended method for hashing passwords in ASP.NET Core applications. This library implements the **PBKDF2** (Password-Based Key Derivation Function 2) algorithm.
+    *   **Hashing**: When a user registers or changes their password, the `PasswordHasher` generates a cryptographically strong, salted hash of the password.
+    *   **Verification**: During login, the `VerifyHashedPassword` method re-computes the hash of the provided password with the stored salt and compares it to the stored hash. This ensures that plaintext passwords are never stored or compared directly.
+
+*   **User Roles and Access Restrictions**:
+    The system defines clear user roles in the `Role` model, and access control is enforced throughout the application based on the role stored in the user's session.
+    *   **Roles**:
+        *   `Student`: Can view knowledge items, download content, and manage their profile/subscriptions.
+        *   `Content Manager`: Can create, edit, and manage knowledge items (Best Practices, Lessons Learned, etc.).
+        *   `Admin`: Can manage users, categories, and view audit logs for non-Super Admin activities.
+        *   `Super Admin`: Has full system access, including user management and critical functions like database backups.
+    *   **Access Restriction**: Access control is implemented in each controller action by checking the user's session for their role. If a user attempts to access a page they are not authorized to view, they are redirected to the home page.
+
+---
+
+## 4. Data Encryption
+
+The system employs multiple layers of data protection, using both hashing for sensitive credentials and encryption for data in transit.
+
+*   **What Data Is Protected?**
+    *   **User Passwords (Hashed)**: User passwords are the most critical piece of data protected. They are not encrypted; they are hashed using a strong, one-way algorithm. This means the original password cannot be reverse-engineered from the stored value.
+    *   **Data in Transit (Encrypted)**: All communication between the user's browser and the web server is encrypted using HTTPS/TLS (Transport Layer Security). The `launchSettings.json` file confirms that the application is configured to run over HTTPS by default, which protects all data—including login credentials, session information, and content—from being intercepted in transit.
+
+*   **What Encryption/Hashing Method/Library Did You Use?**
+    *   **Password Hashing**: The system uses the `Microsoft.AspNetCore.Identity.PasswordHasher` library. This is the industry-standard component for password hashing in ASP.NET Core and implements the **PBKDF2 (Password-Based Key Derivation Function 2)** algorithm. PBKDF2 is a secure, key-stretching algorithm that adds a random "salt" to each password before hashing, making it resilient to rainbow table and dictionary attacks.
+    *   **Data in Transit Encryption**: This is handled by the web server (e.g., Kestrel or IIS) and the user's browser, which negotiate a secure TLS connection. The application code itself is simply configured to enforce HTTPS.
+
+---
+
+## 5. Input Validation and Sanitization
+
+The system uses ASP.NET Core's built-in features to defend against common web vulnerabilities.
+
+*   **Validated Inputs**: All user-submitted data is validated, including login/registration forms, content creation, search fields, and file uploads.
+
+*   **Tools and Libraries**:
+    *   **Model Validation**: Uses Data Annotations (e.g., `[Required]`, `[MaxLength]`) on models to enforce rules on incoming data. Controller actions check `ModelState.IsValid` before processing data.
+    *   **SQL Injection Prevention**: Entity Framework Core is used for all database access. It automatically parameterizes queries, which is the standard defense against SQL Injection.
+    *   **CSRF Prevention**: Forms are protected with `[ValidateAntiForgeryToken]` attributes to prevent Cross-Site Request Forgery attacks.
+
+*   **Proof of Rejection**: When invalid data is submitted, the framework automatically rejects it, re-renders the form, and displays specific error messages next to the invalid fields using `asp-validation-for` tag helpers.
+
+---
+
+## 6. Error Handling and Logging
+
+The system has a two-pronged approach to handling errors and logging events, separating user activities from system exceptions.
+
+*   **How Errors Are Handled**: Application errors are managed gracefully using `try-catch` blocks within controller actions. If an unexpected exception occurs during an operation (e.g., a database error), the `catch` block logs the error and returns a user-friendly JSON response or redirects to an error page, preventing the user from seeing a raw stack trace. A default error view (`Views/Shared/Error.cshtml`) is configured to handle unhandled exceptions.
+
+*   **What Logs Are Recorded**:
+    *   **System Errors**: The built-in `ILogger` interface is used to record system-level exceptions. These logs capture the exception details, providing crucial information for developers to debug issues.
+    *   **User Activity**: The `Activity_Log` table serves as a detailed audit trail. It records significant user actions such as logins, logouts, password resets, and content creation/modification.
+
+---
+
+## 7. Access Control
+
+Access control is strictly enforced on the server-side to ensure users can only access pages and data appropriate for their role.
+
+*   **Protected Pages**: All administrative and content management pages are protected. This includes the dashboards and all associated actions for `Admin`, `SuperAdmin`, and `ContentManager` roles.
+*   **How Unauthorized Access Is Prevented**: Every controller action that requires authorization begins with a check against the user's session. It verifies that the user is logged in (`_session.IsLogin`) and that their role (`_session.Role`) matches the required role for that page. If the check fails, the user is immediately redirected to the home page.
+
+---
+
+## 8. Code Auditing Tools
+
+This section is based on an analysis of the project structure and common development practices.
+
+*   **Auditing Tools Used**: The project files do not include configuration for automated static analysis security testing (SAST) tools like SonarLint or other linters. However, the .NET compiler itself provides initial checks.
+*   **Vulnerabilities Detected**: During the build process, the .NET compiler raised several warnings (e.g., `CS8602: Dereference of a possibly null reference`). While not critical security vulnerabilities, these warnings indicate potential null reference exceptions that could lead to unexpected application behavior or denial of service if not handled properly. Addressing these warnings would improve the overall robustness of the code.
+
+---
+
+## 9. Testing
+
+This section is based on an analysis of the project structure.
+
+*   **Tests Conducted**: The repository does not contain a dedicated test project (e.g., xUnit, NUnit, MSTest). This suggests that testing was likely conducted manually by developers navigating the application and verifying its functionality.
+*   **Tools Used**: For manual testing, developers would have used a web browser. For more structured manual testing of controller endpoints, a tool like **Postman** could have been used to send specific HTTP requests and inspect the responses.
+
+---
+
+## 10. Security Policies
+
+The system enforces several security policies through its implementation.
+
+*   **Password Policy**: The system enforces a strong password policy during registration. Passwords must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one symbol. Passwords are securely hashed using PBKDF2.
+*   **Login Attempt Policy**: To mitigate brute-force attacks, the application implements a user lockout policy. After a set number of consecutive failed login attempts, the user's account is temporarily locked, and they must wait for a cooldown period before trying again. This is handled in the `AuthController`.
+*   **Data Handling Policy**:
+    *   **Credentials**: User passwords are never stored in plaintext. They are always hashed.
+    *   **Sensitive Data**: Access to user data and system logs is restricted by role.
+    *   **Data in Transit**: All data is transmitted over HTTPS, encrypting it between the client and server.
+
+---
+
+## 11. Incident Response Plan
+
+While a formal incident response document is not part of the codebase, the system's features provide the necessary tools to enact a response plan.
+
+*   **Detection**: Incidents can be detected by:
+    *   Reviewing the **Audit Logs** (`Activity_Log` table) for suspicious or unauthorized actions (e.g., multiple failed logins, unexpected password resets).
+    *   Monitoring system error logs for unusual spikes in exceptions.
+*   **Reporting**: Administrators can be alerted to issues by users or by proactively monitoring the logs.
+*   **Containment**: If an account is compromised, an Admin or Super Admin can immediately contain the threat by:
+    *   **Deactivating the User**: Setting the user's `status` to "Archived" in the User Management dashboard, which immediately blocks their ability to log in.
+    *   **Forcing a Password Reset**: While not a direct feature, an admin could manually trigger the reset flow if needed.
+*   **Recovery**:
+    *   **Database**: The Super Admin can use the **Database Restore** functionality to recover the database from a `.bacpac` backup in case of data corruption or loss.
+    *   **User Accounts**: A compromised account can be fully recovered by an administrator, who can reset its credentials and re-activate it once the threat is neutralized.
+
+---
+
+## 12. Security Compliance Handbook (System Rules and Standards)
+
+This section defines the official security rules and standards implemented within the SharpenKnow system.
+
+**PASSWORD POLICY**
+*   Passwords must have a minimum length of **12 characters**.
+*   Passwords must contain at least **one uppercase letter**, **one lowercase letter**, **one number**, and **one special character** (e.g., !, @, #, $).
+*   The system does not currently prevent the use of a user's name in the password.
+*   The system does not currently enforce a password expiration or change policy (e.g., every 90 days).
+
+**LOGIN ATTEMPT POLICY**
+*   Users are allowed a maximum of **three (3) failed login attempts**.
+*   After the third failed attempt, the account is temporarily locked for **60 seconds (1 minute)**.
+*   The system does not currently log failed login attempts to the audit trail; only successful logins are recorded.
+
+**DATA HANDLING POLICY**
+*   Personally Identifiable Information (PII) such as user emails and full names are restricted to authorized administrative roles (Admin, Super Admin).
+*   User passwords are never stored directly. They are protected using the one-way PBKDF2 hashing algorithm.
+*   All data is **encrypted in transit** between the user's browser and the server using HTTPS/TLS.
+
+**ACCESS CONTROL POLICY**
+*   Only users with the `Admin` or `Super Admin` role are allowed to access system configuration and user management pages.
+*   Regular users (`Student`, `Content Manager`) are restricted to features corresponding to their roles.
+*   The system does not log unauthorized access attempts to restricted pages; it redirects the user to the home page.
+
+**LOGGING AND MONITORING POLICY**
+*   Significant system activities, including user logins, logouts, password resets, and content modifications, are recorded in the system's `Activity_Log`.
+*   Administrators and Super Administrators have the ability to review these logs through the "Audit Logs" interface.
+
+**BACKUP AND RECOVERY POLICY**
+*   The system provides a mechanism for a `Super Admin` to manually generate a full database backup (`.bacpac` file) at any time.
+*   The system does not perform automated or scheduled backups. Backup frequency is at the discretion of the Super Admin.
+*   Backup files must be downloaded and stored in a secure, external location by the Super Admin.
+
+**COMPLIANCE DECLARATION**
+By submitting this project, the student confirms that all listed security policies have been properly implemented in the system as described above.

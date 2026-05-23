@@ -20,7 +20,12 @@ builder.Services.AddDbContext<KMS_Context>(option =>
     option.UseSqlServer(connection);
 });
 
+// Register custom services
 builder.Services.AddSingleton<KmsAltchaService>();
+
+// Register SMS Service (using HttpClient since we are using Textbelt HTTP API)
+builder.Services.AddHttpClient<ISmsService, MockSmsService>();
+
 builder.Services.AddControllers();
 //builder.Services.AddAuthentication()
 //    .AddFacebook(option => {

@@ -32,8 +32,18 @@ namespace KMS_Project.Models
         [MaxLength(50)]
         public string? status { get; set; }
 
+        [MaxLength(20)]
+        public string? phone_number { get; set; }
+
+        public bool mfa_enabled { get; set; } = false;
+
         [Column(TypeName = "date")]
         public DateTime created_at { get; set; }
+
+        [MaxLength(255)]
+        public string? ResetToken { get; set; }
+
+        public DateTime? ResetTokenExpiration { get; set; }
 
     }
 }

@@ -81,6 +81,10 @@
               "target": "Package",
               "version": "[9.0.0, )"
             },
+            "Microsoft.SqlServer.DacFx": {
+              "target": "Package",
+              "version": "[170.3.93, )"
+            },
             "QuestPDF": {
               "target": "Package",
               "version": "[2026.2.3, )"

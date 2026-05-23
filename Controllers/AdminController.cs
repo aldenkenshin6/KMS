@@ -2233,5 +2233,61 @@ namespace KMS_Project.Controllers
                 return Json(new { success = false, message = "An error occurred while restoring the category" });
             }
         }
+
+        // Security & Audit Logs
+        public IActionResult AuditLogs(string search, DateTime? startDate, DateTime? endDate, string sortBy = "date")
+        {
+            if (!_session.IsLogin || _session.Role != "Admin")
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Exclude Super Admin logs to prevent lower-level admins from seeing Super Admin activities
+            var query = _context.Activity_Logs
+                .Include(a => a.User)
+                .AsQueryable()
+                .Where(a => a.User == null || a.User.Roles == null || a.User.Roles.role_name != "Super Admin");
+
+            // Apply search filter
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(a => 
+                    (a.action != null && a.action.Contains(search)) || 
+                    (a.description != null && a.description.Contains(search)) ||
+                    (a.User != null && a.User.full_name != null && a.User.full_name.Contains(search)) ||
+                    (a.User != null && a.User.email != null && a.User.email.Contains(search))
+                );
+            }
+
+            // Apply date range filter
+            if (startDate.HasValue)
+            {
+                query = query.Where(a => a.log_date >= startDate.Value);
+            }
+            if (endDate.HasValue)
+            {
+                query = query.Where(a => a.log_date <= endDate.Value);
+            }
+
+            // Apply sorting
+            query = sortBy switch
+            {
+                "user" => query.OrderBy(a => a.User!.full_name),
+                "action" => query.OrderBy(a => a.action),
+                "date_asc" => query.OrderBy(a => a.log_date),
+                _ => query.OrderByDescending(a => a.log_date), // default: date descending
+            };
+
+            var auditLogs = query.ToList();
+
+            // Pass filter values to view
+            ViewBag.Search = search;
+            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
+            ViewBag.SortBy = sortBy;
+            ViewBag.TotalLogs = auditLogs.Count;
+
+            return View(auditLogs);
+        }
     }
 }

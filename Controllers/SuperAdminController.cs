@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using KMS_Project.Models;
 using Microsoft.AspNetCore.Identity;
 
+using Microsoft.SqlServer.Dac;
+using System.IO;
+
 namespace KMS_Project.Controllers
 {
     public class SuperAdminController : BaseController
@@ -419,6 +422,119 @@ namespace KMS_Project.Controllers
             ViewBag.BookmarksCount = _context.Bookmarks.Count();
 
             return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ExportDatabaseBackup()
+        {
+            if (!_session.IsLogin || _session.Role != "Super Admin")
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            try
+            {
+                var connString = _context.Database.GetDbConnection().ConnectionString;
+                
+                string tempDir = Path.GetTempPath();
+                string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                string bakFilename = $"KMS_Backup_{timestamp}.bacpac";
+                string fullPath = Path.Combine(tempDir, bakFilename);
+
+                var dacServices = new DacServices(connString);
+                
+                var csBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connString);
+                string databaseName = csBuilder.InitialCatalog;
+
+                dacServices.ExportBacpac(fullPath, databaseName);
+
+                byte[] fileBytes = System.IO.File.ReadAllBytes(fullPath);
+                System.IO.File.Delete(fullPath); // Cleanup
+
+                // Log the action
+                var activityLog = new Activity_Log
+                {
+                    user_id = _session.UserId ?? 0,
+                    action = "System Database Backup Exported",
+                    log_date = DateTime.Now,
+                    description = $"Generated {bakFilename}"
+                };
+                _context.Activity_Logs.Add(activityLog);
+                _context.SaveChanges();
+
+                return File(fileBytes, "application/octet-stream", bakFilename);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to export Database");
+                TempData["Error"] = $"Export Failed: {ex.Message}";
+                return RedirectToAction("DatabaseMaintenance");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ImportDatabaseBackup(IFormFile backupFile)
+        {
+            if (!_session.IsLogin || _session.Role != "Super Admin")
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (backupFile == null || backupFile.Length == 0)
+            {
+                TempData["Error"] = "Please select a valid .bacpac file.";
+                return RedirectToAction("DatabaseMaintenance");
+            }
+
+            if (!backupFile.FileName.EndsWith(".bacpac", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Only .bacpac files are allowed.";
+                return RedirectToAction("DatabaseMaintenance");
+            }
+
+            try
+            {
+                var connString = _context.Database.GetDbConnection().ConnectionString;
+                string tempDir = Path.GetTempPath();
+                string fullPath = Path.Combine(tempDir, backupFile.FileName);
+
+                using (var stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    backupFile.CopyTo(stream);
+                }
+
+                var dacServices = new DacServices(connString);
+                var csBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connString);
+                string databaseName = csBuilder.InitialCatalog;
+
+                using (var package = BacPackage.Load(fullPath))
+                {
+                    dacServices.ImportBacpac(package, databaseName, new DacImportOptions { });
+                }
+
+                System.IO.File.Delete(fullPath); // Cleanup
+
+                var activityLog = new Activity_Log
+                {
+                    user_id = _session.UserId ?? 0,
+                    action = "System Database Restored",
+                    log_date = DateTime.Now,
+                    description = $"Restored from {backupFile.FileName}"
+                };
+                _context.Activity_Logs.Add(activityLog);
+                _context.SaveChanges();
+
+                TempData["Success"] = "Database successfully restored!";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to restore Database");
+                TempData["Error"] = $"Restore Failed: {ex.Message}";
+            }
+
+            return RedirectToAction("DatabaseMaintenance");
         }
 
         // System Analytics

@@ -2,7 +2,7 @@ wwwroot\assets\images\classroom.jpg
 wwwroot\assets\images\login-image.png
 wwwroot\assets\Logo\Logo.png
 wwwroot\css\about.css
-wwwroot\css\admin-crud.css
+wwwroot\js\admin-users.js
 wwwroot\css\contact.css
 wwwroot\css\content-manager.css
 wwwroot\css\dashboard.css
@@ -12,7 +12,7 @@ wwwroot\css\student-crud.css
 wwwroot\css\student-dashboard.css
 wwwroot\favicon.ico
 wwwroot\js\admin-knowledge.js
-wwwroot\js\admin-users.js
+wwwroot\css\admin-crud.css
 wwwroot\js\analytics.js
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
@@ -76,8 +76,8 @@ wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
 wwwroot\uploads\2bec6c17-cf94-41f8-8470-a95f047848b7_Algebra_01_Algebra+Essentials_.pdf
-wwwroot\uploads\701a2111-88a9-4747-83fa-d87cc8bdc859_Objective I-1 Identify Correct Noun Forms.pdf
 wwwroot\uploads\bddb785e-bb63-4b66-8b23-69aac5d8ec65_003 Cloud Computing Introduction III.pdf
+wwwroot\uploads\701a2111-88a9-4747-83fa-d87cc8bdc859_Objective I-1 Identify Correct Noun Forms.pdf
 wwwroot\uploads\c3767cf0-1e20-4943-a947-4f21f0e547bf_AWSAccountManagementReferenceGuide (1).pdf
 C:\Users\alden\source\repos\KMS-Project\KMS-Project\wwwroot\lib\jquery-validation\dist\jquery.validate.js
 C:\Users\alden\source\repos\KMS-Project\KMS-Project\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
